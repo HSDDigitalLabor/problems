@@ -1,0 +1,8 @@
+{
+    "id": "crc32",
+    "title": "Berechnung einer CRC32-Prüfsumme",
+    "foldername": "crc32",
+    "filename": "crc32.py",
+    "code_example": "crc32.py",
+    "asciicast_id": ""
+}

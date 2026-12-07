@@ -1,0 +1,158 @@
+{% include "header.html" %}
+
+<p>
+  In diesem Versuch wird die <strong>zyklische Redundanzprüfung</strong> anhand eines
+  <strong>CRC32-Codes</strong> behandelt. Wir erzeugen zyklische Kanalcodewörter durch Anfügen einer
+  Prüfsumme, die so bestimmt wird, dass <code>c(x)</code> von <code>g(x)</code> ohne Divisionsrest
+  geteilt wird. Schaltungstechnisch kann der Divisionsrest durch ein rückgekoppeltes Schieberegister
+  erzeugt werden.
+</p>
+
+<p>
+  Alternativ gibt es zwei Verfahren, die den CRC32-Prüfcode (Divisionsrest) in einem Prozessor
+  berechnen. Diese beiden Verfahren sollen in Python erstellt und deren Effizienz vergleichend
+  untersucht werden.
+</p>
+
+<p>
+  Ziel des Versuchs ist die Berechnung eines 32-Bit langen, zyklischen Prüfcodes über die vorgegebene
+  Bilddatei <code>Red_Apple_128px.bmp</code>. Es soll ein zyklischer CRC32-Code mit folgendem
+  Generatorpolynom eingesetzt werden: <code>0x04C11DB7</code> (dezimal <code>79764919</code>).
+</p>
+
+<div class="alert alert-dark">
+  <p class="mb-0">
+    <strong>Hinweis:</strong> Der Grad des Generatorpolynoms eines zyklischen Codes entspricht der Anzahl
+    der Prüfstellen: <code>m = grad(g(x))</code>. Das verwendete Polynom muss daher korrekterweise lauten:
+    <code>0x104C11DB7</code>. In der Literatur sowie in der nachfolgend realisierten Berechnung des
+    Prüfcodes erfolgt die Angabe des Generatorpolynoms jedoch ohne das MSB-Bit.
+  </p>
+</div>
+
+<h3>1. Bitweise Verarbeitung (<code>crc_slow</code>)</h3>
+
+<p>
+  Alternativ zur hardwarenahen Erzeugung von Kanalcodewörtern lässt sich der Divisionsrest für eine
+  beliebig lange Information in einem Prozessor berechnen. Dieser Algorithmus spiegelt die
+  schaltungstechnische Realisierung wider. Die Variable „Register“ enthält den Divisionsrest der
+  32 Register Ihrer Schaltung, der zunächst mit Null initialisiert wird. Anschließend wird die
+  Information, beginnend mit dem MSB, eingelesen.
+</p>
+
+<div class="alert alert-dark">
+  <p><strong>Algorithmus (bitweise):</strong></p>
+  <p><img class="img-fluid"
+    src="https://mdl.hs-duesseldorf.de/draftfile.php/326836/user/draft/864834793/crc32_alg_bit.png"
+    alt="crc32_alg_bit.png" width="460" height="400"></p>
+  <ul>
+    <li>Initialisiere <code>Register = 0</code>.</li>
+    <li>Für jedes Bit der Daten (beginnend mit dem MSB):
+      <ol>
+        <li><strong>Die XOR-Verknüpfung des Informationsbits und des MSB von Register ergibt Null:</strong>
+          Es findet keine Rückkopplung statt und der Registerinhalt (= Divisionsrest) wird um 1 Bit nach
+          links geschoben.</li>
+        <li><strong>Die XOR-Verknüpfung des Informationsbits und des MSB von Register ergibt Eins:</strong>
+          Es findet eine Rückkopplung statt und der geschobene Registerinhalt wird „XOR“ mit dem
+          Generatorpolynom verknüpft.</li>
+      </ol>
+    </li>
+    <li>Wurde die Information vollständig verarbeitet, enthält die Variable „Register“ den gewünschten
+      Divisionsrest, welcher als 32-Bit langer Prüfcode verwendet wird.</li>
+  </ul>
+</div>
+
+<h3>2. Byteweise Verarbeitung mit Lookup-Table (<code>crc_fast</code>)</h3>
+
+<p>
+  Eine alternative Möglichkeit der Realisierung in einem Prozessor ist die <strong>byteweise
+  Verarbeitung</strong>, wobei die Länge des Informationswortes ein Vielfaches von acht sein muss.
+  Dazu wird vor der Berechnung eine „Lookup-Table“ angelegt, die sämtliche 256 Divisionsreste eines
+  ein Byte umfassenden Informationswortes enthält. Die eigentliche CRC32-Berechnung erfolgt später
+  byteweise, wodurch sich eine etwa achtmal schnellere Berechnung ergibt.
+</p>
+
+<div class="alert alert-dark">
+  <p><strong>Algorithmus (byteweise):</strong></p>
+  <p><strong><img class="img-fluid"
+      src="https://mdl.hs-duesseldorf.de/draftfile.php/326836/user/draft/864834793/crc32_alg_lut.png"
+      alt="crc32_alg_lut.png" width="474" height="400"></strong></p>
+  <ul>
+    <li>Initialisiere <code>Register = 0</code>.</li>
+    <li>Für jedes Byte der Daten (<code>i = k/8</code> Schritte):
+      <br>
+      <code>Register = Table[Daten XOR (8 MSB von Register)] XOR (24 LSB von Register &lt;&lt; 8)</code>
+    </li>
+    <li>Ausgabe: <code>Register</code></li>
+  </ul>
+</div>
+
+<!-- {% include "demo.html" %} -->
+
+{% include "before_you_begin.html" %}
+
+<h2 id="aufgabe">Aufgabe</h2>
+
+<p>
+  Laden Sie zunächst die Bilddatei <code>Red_Apple_128px.bmp</code> in Ihren Codespace in den Aufgabenordner <code  class="text-danger">{{ foldername }}</code> herunter:
+</p>
+
+<div class="alert alert-dark">
+  <pre><code>wget https://raw.githubusercontent.com/hsddigitallabor/problems/diginfo2026/crc32/checks/Red_Apple_128px.bmp</code></pre>
+</div>
+
+<p>
+  Kopieren Sie den folgenden Startcode in Ihre Datei
+  <code class="text-danger">{{filename}}</code>
+  und vervollständigen Sie die markierten Stellen.
+</p>
+{% include "code_box_with_cp.html" %}
+
+<p>
+  Implementieren Sie die Funktionen <code>crc_slow</code> und <code>crc_fast</code> in Ihrer Datei
+  <code>crc32.py</code>. Die Lookup-Table <code>CRC_TABLE</code> sowie das Generatorpolynom sind im
+  Codegerüst bereits vorgegeben:
+</p>
+
+<div class="alert alert-dark">
+  <pre><code>def crc_slow(data: bytes) -&gt; int:
+    """Berechnet den CRC32-Prüfcode bitweise (MSB zuerst)."""
+
+
+def crc_fast(data: bytes) -&gt; int:
+    """Berechnet den CRC32-Prüfcode byteweise mithilfe von CRC_TABLE."""</code></pre>
+</div>
+
+<p>
+  Beachten Sie dabei folgende Anforderungen:
+</p>
+<ul>
+  <li>Beide Funktionen erhalten die Daten als <code>bytes</code>-Objekt und geben den 32-Bit-Prüfcode
+    als Ganzzahl (<code>int</code>) zurück.</li>
+  <li><code>crc_fast</code> muss auf der Bilddatei <code>Red_Apple_128px.bmp</code> schneller sein als
+    <code>crc_slow</code>.</li>
+  <li>Die Verwendung fertiger CRC-Bibliotheken (z. B. <code>zlib</code>, <code>binascii</code>,
+    <code>crcmod</code>) ist nicht zulässig.</li>
+</ul>
+
+<details>
+  <summary>Hinweise</summary>
+  <ul>
+    <li>Da Python beliebig große Ganzzahlen unterstützt, muss der Registerinhalt nach einem Linksshift
+      mit <code>&amp; 0xFFFFFFFF</code> auf 32 Bit begrenzt werden.</li>
+    <li>Das MSB eines 32-Bit-Registers erhalten Sie durch Rechtsschieben um 31 Bit, die 8 MSB durch
+      Rechtsschieben um 24 Bit.</li>
+  </ul>
+</details>
+
+{% include "how_to_test_head.html" %}
+
+<p>Vergleichen Sie die jeweilige Verarbeitungszeit beider Verfahren auf <code>Red_Apple_128px.bmp</code> beim Ausführen von <code>python crc32.py</code>.<br>
+<strong>Welches der beiden Verfahren ist schneller und weshalb?</strong><br></p>
+
+{% include "how_to_test_auto.html" %}
+
+{% include "how_to_submit.html" %}
+
+{% include "how_to_mark_in_moodle.html" %}
+
+{% include "footer.html" %}

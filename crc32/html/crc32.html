@@ -1,0 +1,490 @@
+<h1 id="crc32">Berechnung einer CRC32-Prüfsumme</h1>
+
+<p>
+  In diesem Versuch wird die <strong>zyklische Redundanzprüfung</strong> anhand eines
+  <strong>CRC32-Codes</strong> behandelt. Wir erzeugen zyklische Kanalcodewörter durch Anfügen einer
+  Prüfsumme, die so bestimmt wird, dass <code>c(x)</code> von <code>g(x)</code> ohne Divisionsrest
+  geteilt wird. Schaltungstechnisch kann der Divisionsrest durch ein rückgekoppeltes Schieberegister
+  erzeugt werden.
+</p>
+
+<p>
+  Alternativ gibt es zwei Verfahren, die den CRC32-Prüfcode (Divisionsrest) in einem Prozessor
+  berechnen. Diese beiden Verfahren sollen in Python erstellt und deren Effizienz vergleichend
+  untersucht werden.
+</p>
+
+<p>
+  Ziel des Versuchs ist die Berechnung eines 32-Bit langen, zyklischen Prüfcodes über die vorgegebene
+  Bilddatei <code>Red_Apple_128px.bmp</code>. Es soll ein zyklischer CRC32-Code mit folgendem
+  Generatorpolynom eingesetzt werden: <code>0x04C11DB7</code> (dezimal <code>79764919</code>).
+</p>
+
+<div class="alert alert-dark">
+  <p class="mb-0">
+    <strong>Hinweis:</strong> Der Grad des Generatorpolynoms eines zyklischen Codes entspricht der Anzahl
+    der Prüfstellen: <code>m = grad(g(x))</code>. Das verwendete Polynom muss daher korrekterweise lauten:
+    <code>0x104C11DB7</code>. In der Literatur sowie in der nachfolgend realisierten Berechnung des
+    Prüfcodes erfolgt die Angabe des Generatorpolynoms jedoch ohne das MSB-Bit.
+  </p>
+</div>
+
+<h3>1. Bitweise Verarbeitung (<code>crc_slow</code>)</h3>
+
+<p>
+  Alternativ zur hardwarenahen Erzeugung von Kanalcodewörtern lässt sich der Divisionsrest für eine
+  beliebig lange Information in einem Prozessor berechnen. Dieser Algorithmus spiegelt die
+  schaltungstechnische Realisierung wider. Die Variable „Register“ enthält den Divisionsrest der
+  32 Register Ihrer Schaltung, der zunächst mit Null initialisiert wird. Anschließend wird die
+  Information, beginnend mit dem MSB, eingelesen.
+</p>
+
+<div class="alert alert-dark">
+  <p><strong>Algorithmus (bitweise):</strong></p>
+  <p><img class="img-fluid"
+    src="https://mdl.hs-duesseldorf.de/draftfile.php/326836/user/draft/864834793/crc32_alg_bit.png"
+    alt="crc32_alg_bit.png" width="460" height="400"></p>
+  <ul>
+    <li>Initialisiere <code>Register = 0</code>.</li>
+    <li>Für jedes Bit der Daten (beginnend mit dem MSB):
+      <ol>
+        <li><strong>Die XOR-Verknüpfung des Informationsbits und des MSB von Register ergibt Null:</strong>
+          Es findet keine Rückkopplung statt und der Registerinhalt (= Divisionsrest) wird um 1 Bit nach
+          links geschoben.</li>
+        <li><strong>Die XOR-Verknüpfung des Informationsbits und des MSB von Register ergibt Eins:</strong>
+          Es findet eine Rückkopplung statt und der geschobene Registerinhalt wird „XOR“ mit dem
+          Generatorpolynom verknüpft.</li>
+      </ol>
+    </li>
+    <li>Wurde die Information vollständig verarbeitet, enthält die Variable „Register“ den gewünschten
+      Divisionsrest, welcher als 32-Bit langer Prüfcode verwendet wird.</li>
+  </ul>
+</div>
+
+<h3>2. Byteweise Verarbeitung mit Lookup-Table (<code>crc_fast</code>)</h3>
+
+<p>
+  Eine alternative Möglichkeit der Realisierung in einem Prozessor ist die <strong>byteweise
+  Verarbeitung</strong>, wobei die Länge des Informationswortes ein Vielfaches von acht sein muss.
+  Dazu wird vor der Berechnung eine „Lookup-Table“ angelegt, die sämtliche 256 Divisionsreste eines
+  ein Byte umfassenden Informationswortes enthält. Die eigentliche CRC32-Berechnung erfolgt später
+  byteweise, wodurch sich eine etwa achtmal schnellere Berechnung ergibt.
+</p>
+
+<div class="alert alert-dark">
+  <p><strong>Algorithmus (byteweise):</strong></p>
+  <p><strong><img class="img-fluid"
+      src="https://mdl.hs-duesseldorf.de/draftfile.php/326836/user/draft/864834793/crc32_alg_lut.png"
+      alt="crc32_alg_lut.png" width="474" height="400"></strong></p>
+  <ul>
+    <li>Initialisiere <code>Register = 0</code>.</li>
+    <li>Für jedes Byte der Daten (<code>i = k/8</code> Schritte):
+      <br>
+      <code>Register = Table[Daten XOR (8 MSB von Register)] XOR (24 LSB von Register &lt;&lt; 8)</code>
+    </li>
+    <li>Ausgabe: <code>Register</code></li>
+  </ul>
+</div>
+
+<!-- <p></p>
+<h2 id="demo">Demo</h2>
+<p>
+  <script async="" data-autoplay="1" data-cols="80" data-loop="1" data-rows="12"
+  id="asciicast-"
+  src="https://asciinema.org/a/.js">
+  </script>
+</p> -->
+
+<h2 id="before-you-begin">Bevor Sie beginnen</h2>
+<p>Melden Sie sich bei <a href="https://cs50.dev/" target="_blank">cs50.dev</a> an, klicken Sie
+  auf Ihr Terminal und führen Sie <code
+  class="text-danger border border-dark">cd</code> ohne Parameter aus. Sie
+  sollten feststellen, dass der Prompt Ihres Terminals wie unten aussieht:</p>
+<div class="alert alert-primary"><code
+  class="text-dark font-weight-bold">$</code></div>
+<p>Als nächstes führen Sie</p>
+
+
+
+
+
+
+    <div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="2258591">
+            mkdir crc32
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_2258591" type="button"><i class="fa-regular fa-clipboard"></i></button>
+    </div>
+    <div id="copyFeedback_2258591" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_2258591','2258591','copyFeedback_2258591']);</script>
+</div>
+
+<p>aus, um einen Ordner namens <code
+  class="text-danger border border-dark">crc32</code> in Ihrem Codespace
+  zu erstellen.</p>
+<p>Führen Sie anschließend</p>
+
+
+
+
+
+
+    <div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="3774688">
+            cd crc32
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_3774688" type="button"><i class="fa-regular fa-clipboard"></i></button>
+    </div>
+    <div id="copyFeedback_3774688" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_3774688','3774688','copyFeedback_3774688']);</script>
+</div>
+
+<p>aus, um in dieses Verzeichnis zu wechseln. Der Prompt Ihres Terminals sollte
+  nun <code class="text-danger border border-dark">crc32/$</code> anzeigen.
+  Jetzt können Sie</p>
+
+
+
+
+
+
+    <div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="7116765">
+            code crc32.py
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_7116765" type="button"><i class="fa-regular fa-clipboard"></i></button>
+    </div>
+    <div id="copyFeedback_7116765" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_7116765','7116765','copyFeedback_7116765']);</script>
+</div>
+
+<p>ausführen, um eine Datei namens <code
+  class="text-danger">crc32.py</code> zu erstellen, in der Sie Ihr
+  Programm schreiben.
+</p>
+
+<h2 id="aufgabe">Aufgabe</h2>
+
+<p>
+  Laden Sie zunächst die Bilddatei <code>Red_Apple_128px.bmp</code> in Ihren Codespace in den Aufgabenordner <code  class="text-danger">crc32</code> herunter:
+</p>
+
+<div class="alert alert-dark">
+  <pre><code>wget https://raw.githubusercontent.com/hsddigitallabor/problems/diginfo2026/crc32/checks/Red_Apple_128px.bmp</code></pre>
+</div>
+
+<p>
+  Kopieren Sie den folgenden Startcode in Ihre Datei
+  <code class="text-danger">crc32.py</code>
+  und vervollständigen Sie die markierten Stellen.
+</p>
+
+
+
+
+
+<div class="border rounded my-3 overflow-hidden bg-secondary">
+
+    <div class="d-flex justify-content-between align-items-center px-3 py-2 bg-secondary border-bottom">
+        <span class="text-dark">
+            <i class="fa-regular fa-file-code"></i>
+            crc32.py
+        </span>
+
+        <button
+            class="btn btn-dark btn-sm"
+            id="copyCodeBtn_1303892"
+            type="button"
+            title="Python-Code kopieren">
+            <i class="fa-regular fa-clipboard"></i>
+        </button>
+    </div>
+
+    <pre class="m-0 p-3 bg-secondary"
+         style="overflow-x: auto;"><code id="1303892" class="language-python">import time
+from pathlib import Path
+
+GENERATOR_POLYNOM = 0x04C11DB7
+IMAGE_FILE = &#34;Red_Apple_128px.bmp&#34;
+
+
+def _build_table() -&gt; list[int]:
+    &#34;&#34;&#34;Vorgegebene Hilfsfunktion: Erzeugt die 256-Einträge-Lookup-Table.&#34;&#34;&#34;
+    table = []
+    for byte in range(256):
+        crc = byte &lt;&lt; 24
+        for _ in range(8):
+            if crc &amp; 0x80000000:
+                crc = ((crc &lt;&lt; 1) &amp; 0xFFFFFFFF) ^ GENERATOR_POLYNOM
+            else:
+                crc = (crc &lt;&lt; 1) &amp; 0xFFFFFFFF
+        table.append(crc)
+    return table
+
+
+# Vorgegebene Lookup-Table (256 Einträge) für crc_fast
+CRC_TABLE = _build_table()
+
+
+def crc_slow(data: bytes) -&gt; int:
+    &#34;&#34;&#34;Berechnet die CRC-32-Prüfsumme bitweise (MSB zuerst).&#34;&#34;&#34;
+    crc = 0
+    # TODO: Implementiere die bitweise Berechnung
+    raise NotImplementedError
+
+
+def crc_fast(data: bytes) -&gt; int:
+    &#34;&#34;&#34;Berechnet die CRC-32-Prüfsumme byteweise mit CRC_TABLE.&#34;&#34;&#34;
+    crc = 0
+    # TODO: Implementiere die byteweise Berechnung
+    raise NotImplementedError
+
+
+def main() -&gt; None:
+    data = Path(IMAGE_FILE).read_bytes()
+
+    t0 = time.perf_counter()
+    res_slow = crc_slow(data)
+    t_slow = time.perf_counter() - t0
+
+    t0 = time.perf_counter()
+    res_fast = crc_fast(data)
+    t_fast = time.perf_counter() - t0
+
+    print(f&#34;crc_slow: 0x{res_slow:08X} ({t_slow * 1000:.2f} ms)&#34;)
+    print(f&#34;crc_fast: 0x{res_fast:08X} ({t_fast * 1000:.2f} ms)&#34;)
+    print(f&#34;Zeitunterschied der Berechnung: {t_slow / t_fast:.2f}x&#34;)
+
+
+if __name__ == &#34;__main__&#34;:
+    main()</code></pre>
+
+    <div id="copyCodeFeedback_1303892"
+         class="alert alert-danger m-2 d-none"
+         role="alert">
+        Fehler beim Kopieren!
+    </div>
+
+    <script>
+        (window._cpQueue = window._cpQueue || []).push([
+            'copyCodeBtn_1303892',
+            '1303892',
+            'copyCodeFeedback_1303892'
+        ]);
+    </script>
+
+</div>
+
+<p>
+  Implementieren Sie die Funktionen <code>crc_slow</code> und <code>crc_fast</code> in Ihrer Datei
+  <code>crc32.py</code>. Die Lookup-Table <code>CRC_TABLE</code> sowie das Generatorpolynom sind im
+  Codegerüst bereits vorgegeben:
+</p>
+
+<div class="alert alert-dark">
+  <pre><code>def crc_slow(data: bytes) -&gt; int:
+    """Berechnet den CRC32-Prüfcode bitweise (MSB zuerst)."""
+
+
+def crc_fast(data: bytes) -&gt; int:
+    """Berechnet den CRC32-Prüfcode byteweise mithilfe von CRC_TABLE."""</code></pre>
+</div>
+
+<p>
+  Beachten Sie dabei folgende Anforderungen:
+</p>
+<ul>
+  <li>Beide Funktionen erhalten die Daten als <code>bytes</code>-Objekt und geben den 32-Bit-Prüfcode
+    als Ganzzahl (<code>int</code>) zurück.</li>
+  <li><code>crc_fast</code> muss auf der Bilddatei <code>Red_Apple_128px.bmp</code> schneller sein als
+    <code>crc_slow</code>.</li>
+  <li>Die Verwendung fertiger CRC-Bibliotheken (z. B. <code>zlib</code>, <code>binascii</code>,
+    <code>crcmod</code>) ist nicht zulässig.</li>
+</ul>
+
+<details>
+  <summary>Hinweise</summary>
+  <ul>
+    <li>Da Python beliebig große Ganzzahlen unterstützt, muss der Registerinhalt nach einem Linksshift
+      mit <code>&amp; 0xFFFFFFFF</code> auf 32 Bit begrenzt werden.</li>
+    <li>Das MSB eines 32-Bit-Registers erhalten Sie durch Rechtsschieben um 31 Bit, die 8 MSB durch
+      Rechtsschieben um 24 Bit.</li>
+  </ul>
+</details>
+
+<h2 id="how-to-test">So testen Sie Ihr Programm</h2>
+<p>So können Sie Ihr Programm manuell testen:</p>
+
+<p>Vergleichen Sie die jeweilige Verarbeitungszeit beider Verfahren auf <code>Red_Apple_128px.bmp</code> beim Ausführen von <code>python crc32.py</code>.<br>
+<strong>Welches der beiden Verfahren ist schneller und weshalb?</strong><br></p>
+
+<p>Sie können das folgende Kommando ausführen, um Ihren Code mit <code
+  class="text-danger">check50</code> zu überprüfen, einem Programm, das bei
+  der Abgabe verwendet wird um Ihren Code zu testen. Testen Sie Ihr Programm
+  aber auch selbst!</p>
+
+
+
+
+
+
+    <div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="1995764">
+            check50 HSDDigitalLabor/problems/git2026/crc32
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_1995764" type="button"><i class="fa-regular fa-clipboard"></i></button>
+    </div>
+    <div id="copyFeedback_1995764" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_1995764','1995764','copyFeedback_1995764']);</script>
+</div>
+
+<p>
+  Grüne Smileys <span style="font-family: monospace; color: green;">:) </span>
+  bedeuten, dass Ihr Programm einen Test bestanden hat! Rote
+  traurige Smileys <span style="font-family: monospace; color: red;">:( </span>
+  zeigen an, dass Ihr Programm etwas Unerwartetes ausgegeben
+  hat. Besuchen Sie die URL, die <code class="text-danger">check50</code>
+  ausgibt, um zu sehen, welche Eingabe <code class="text-danger">check50</code>
+  an Ihr Programm übergeben hat, welche Ausgabe erwartet wurde und welche
+  Ausgabe Ihr Programm tatsächlich geliefert hat.
+</p>
+
+<h2 id="how-to-submit">Abgabe</h2>
+<p>Führen Sie im Terminal den folgenden Befehl aus, um Ihre Arbeit einzureichen.
+</p>
+
+
+
+
+
+
+    <div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="4965412">
+            submit50 HSDDigitalLabor/problems/git2026/crc32
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_4965412" type="button"><i class="fa-regular fa-clipboard"></i></button>
+    </div>
+    <div id="copyFeedback_4965412" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_4965412','4965412','copyFeedback_4965412']);</script>
+</div>
+
+<p>
+  Bestätigen Sie die Abfrage "course's policy on academic honesty" durch Eingabe von <code>yes</code>, um die Abgabe erfolgreich abzuschließen.
+</p>
+<p></p>
+  Führen Sie den <strong>submit50</strong>-Befehl vor dem Fälligkeitsdatum aus. Sie können Ihre Lösung
+  nach dem ersten Einsenden noch ändern und erneut einreichen. Bewertet wird
+  die zuletzt eingereichte Version vor dem Fälligkeitsdatum. Nach Ablauf der
+  Frist können Sie technisch zwar noch Abgaben tätigen, Ihre Lösung wird jedoch
+  nicht mehr gewertet. Das Ergebnis kann ausschließlich mit obigem Befehl abgegeben
+  werden, eine Abgabe in Moodle ist nicht möglich.
+</p>
+
+<h2 id="how-to-mark">Markierung der Aufgabe als erledigt</h2>
+<p>Nach dem Einreichen der Lösung mit <code class="text-danger">submit50</code>,
+  nehmen Sie eine Pseudolösung in Moodle vor, indem Sie auf den Button
+  <button type="submit" class="btn btn-primary" id="sample_solution" disabled>
+    Aufgabenlösung hinzufügen</button>
+  weiter unten auf dieser Seite betätigen und in das sich öffnende Feld unter
+  "Texteingabe online" den folgenden Text ein:
+</p>
+
+
+
+
+
+
+    <div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="3659405">
+            Mit submit50 abgegeben.
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_3659405" type="button"><i class="fa-regular fa-clipboard"></i></button>
+    </div>
+    <div id="copyFeedback_3659405" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_3659405','3659405','copyFeedback_3659405']);</script>
+</div>
+
+<p>Schließen Sie die Eingabe durch Klick auf den Button
+  <button type="submit" class="btn btn-primary" id="sample_save" disabled>
+    Änderungen speichern</button> unterhalb des Textfeldes ab.
+</p>
+<p>
+  Zur besseren Übersicht markieren Sie das Problem crc32.py in Moodle als erledigt,
+  indem Sie ganz oben auf dieser Seite den Button
+</p>
+<p>
+  <button class="btn btn-outline-secondary btn-sm text-nowrap" title="Problem: crc32.py  als erledigt kennzeichnen"
+    aria-label="Problem: crc32.py  als erledigt kennzeichnen" disabled>
+    Als erledigt kennzeichnen
+  </button>
+  klicken. Daraufhin erscheint der Button
+  <button class="btn btn-success btn-sm text-nowrap"
+    title="Problem: crc32.py ist als erledigt gekennzeichnet. Zum Rückgängigmachen klicken."
+    aria-label="Problem: crc32.py ist als erledigt gekennzeichnet. Zum Rückgängigmachen klicken." disabled>
+    <i class="fa fa-check" aria-hidden="true"></i> Erledigt
+  </button>
+</p>
+
+<script>
+(function () {
+    var q = window._cpQueue || [];
+    delete window._cpQueue;
+
+    function showError(feedbackId) {
+        var el = document.getElementById(feedbackId);
+        if (!el) return;
+        el.classList.remove('d-none');
+        setTimeout(function () { el.classList.add('d-none'); }, 2500);
+    }
+
+    function copyText(buttonId, codeId, feedbackId) {
+        var btn = document.getElementById(buttonId);
+        var codeEl = document.getElementById(codeId);
+        if (!btn || !codeEl) return;
+        var text = codeEl.textContent.trim();
+        btn.disabled = true;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(function () { showError(feedbackId); });
+            setTimeout(function () { btn.disabled = false; }, 500);
+            return;
+        }
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) { showError(feedbackId); }
+        document.body.removeChild(ta);
+        setTimeout(function () { btn.disabled = false; }, 1000);
+    }
+
+    for (var i = 0; i < q.length; i++) {
+        (function (btnId, codeId, fbId) {
+            var btn = document.getElementById(btnId);
+            if (!btn) return;
+            btn.addEventListener('click', function () { copyText(btnId, codeId, fbId); });
+        })(q[i][0], q[i][1], q[i][2]);
+    }
+})();
+</script>
+<p class="text-muted text-right text-nowrap" style="font-size: 0.6em;">generated 2026-12-07 14:23:25</p>
