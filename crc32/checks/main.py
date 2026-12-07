@@ -15,7 +15,7 @@ EXPECTED_BMP_CRC = 0x074E9BDF
 def exists():
     """crc32.py exists"""
     check50.exists(FILE_NAME)
-    check50.include(IMAGE_FILE)
+    check50.include(f"checks/{IMAGE_FILE}")
 
 
 @check50.check(exists)
