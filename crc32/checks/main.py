@@ -111,7 +111,6 @@ def test_bmp_fast():
         )
 
 
-@check50.check(test_bmp_slow)
 @check50.check(test_bmp_fast)
 def test_efficiency():
     """crc_fast is faster than crc_slow on Red_Apple_128px.bmp"""
