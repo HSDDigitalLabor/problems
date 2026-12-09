@@ -10,7 +10,17 @@ struct task {
     struct list_head list;
 };
 
-/* Die folgenden Funktionen müssen implementiert werden: */
+static void set_task_name(char name[50], const char *source)
+{
+    if (source != NULL) {
+        strncpy(name, source, 49);
+        name[49] = '\0';
+    } else {
+        name[0] = '\0';
+    }
+}
+
+/* Die folgenden Funktionen sind zu implementieren: */
 void add_task(struct list_head *head,
               int id,
               const char *name,
