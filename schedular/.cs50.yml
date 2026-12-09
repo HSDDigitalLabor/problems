@@ -1,6 +1,7 @@
 submit50:
   files: &submit50_files
     - !exclude "*"
+    - !require linux_list.h
     - !require schedular.c
 
 check50:
