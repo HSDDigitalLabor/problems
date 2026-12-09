@@ -1,0 +1,9 @@
+{
+    "id": "schedular",
+    "title": "Simple Schedular - Task Manager with Kernel-List-API",
+    "foldername": "schedular",
+    "filename": "schedular.c",
+    "code_example": "example_linux_list.c",
+    "code_template": "schedular.c",
+    "asciicast_id": ""
+}
