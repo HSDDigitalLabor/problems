@@ -1,12 +1,15 @@
 import re
+import shlex
+import tempfile
 from pathlib import Path
 
 import check50
 import check50.c
 
 FILE_NAME = "schedular.c"
-TEST_FILE = "testing.c"
-LIST_HEADER = "html/linux_list.h"
+LIST_HEADER = "linux_list.h"
+TEST_FILE = "checks/testing.c"
+
 
 COMBINED_FILE_NAME = "schedularTest.c"
 COMPILED_PROGRAM = "./schedularTest"
@@ -17,28 +20,29 @@ TEST_CASES = range(7)
 def exists():
     """required files are available"""
     check50.exists(FILE_NAME)
+    check50.exists(LIST_HEADER)
     check50.include(TEST_FILE)
-    check50.include(LIST_HEADER)
+
 
 
 @check50.hidden("")
 @check50.check(exists)
 def compiles():
     """functions compile with the tests"""
-    solution = re.sub(
+    student_solution = re.sub(
         r"int\s+main\s*\(", "int distro_main(", Path(FILE_NAME).read_text(), count=1
     )
 
     with Path(COMBINED_FILE_NAME).open("w") as combined:
-        combined.write(solution)
+        combined.write(student_solution)
         combined.write("\n")
-        combined.write(Path(TEST_FILE).read_text())
+        combined.write(Path(Path(TEST_FILE).name).read_text())
 
     check50.c.compile(COMBINED_FILE_NAME)
 
 
 def run_test_case(test_case: int):
-    return check50.run(f"{COMPILED_PROGRAM} {test_case}").exit()
+    return check50.run(f"{COMPILED_PROGRAM} {test_case}").exit(0)
 
 
 @check50.hidden("")
@@ -66,7 +70,20 @@ def add_multiple_tasks():
 @check50.check(compiles)
 def print_tasks():
     """Printing includes every task ID, name, and priority in order"""
-    run_test_case(3)
+    expected_tasks = (
+        (101, "Dokumentation schreiben", 3),
+        (102, "Fehler beheben", 1),
+        (103, "Tests durchführen", 2),
+        (104, "Code aufräumen", 4),
+    )
+    pattern = r"[\s\S]*?".join(
+        rf"(?<!\d){task_id}(?!\d)[^\r\n]*{re.escape(name)}"
+        rf"[^\r\n]*(?<!\d){priority}(?!\d)"
+        for task_id, name, priority in expected_tasks
+    )
+    check50.run(f"{COMPILED_PROGRAM} 3").stdout(
+        pattern, "all four task IDs, names, and priorities in order"
+    ).exit(0)
 
 
 @check50.hidden("")
@@ -94,14 +111,28 @@ def remove_tasks():
 @check50.check(compiles)
 def free_memory():
     """All test cases release allocated task memory"""
-    for test_case in TEST_CASES:
-        command = (
-            f"valgrind --leak-check=full --show-leak-kinds=all "
-            f"--errors-for-leak-kinds=definite --error-exitcode=1 "
-            f"{COMPILED_PROGRAM} {test_case}"
-        )
-        if check50.run(command).exit() != 0:
-            raise check50.Failure(
-                f"Test case {test_case} failed under valgrind",
-                "Check that every dynamically allocated task is freed.",
+    with tempfile.TemporaryDirectory(prefix="schedular-valgrind-") as directory:
+        for test_case in TEST_CASES:
+            log_file = Path(directory) / f"valgrind-{test_case}.log"
+            command = (
+                f"valgrind --leak-check=full --show-leak-kinds=all "
+                f"--errors-for-leak-kinds=definite --error-exitcode=99 "
+                f"--log-file={shlex.quote(str(log_file))} "
+                f"{COMPILED_PROGRAM} {test_case} --memory-only"
             )
+            status = check50.run(command).exit()
+            if not log_file.is_file():
+                raise check50.Failure(
+                    f"Valgrind produced no report for test case {test_case} "
+                    f"(exit status {status})."
+                )
+
+            if status == 99:
+                report = log_file.read_text(encoding="utf-8", errors="replace").strip()
+                raise check50.Failure(
+                    f"Valgrind detected memory errors in test case {test_case}:\n{report}"
+                )
+            if status != 0:
+                raise check50.Failure(
+                    f"Test case {test_case} exited with status {status} under valgrind."
+                )
