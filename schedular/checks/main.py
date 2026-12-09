@@ -24,7 +24,6 @@ def exists():
     check50.include(TEST_FILE)
 
 
-
 @check50.hidden("")
 @check50.check(exists)
 def compiles():
