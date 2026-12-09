@@ -1,0 +1,653 @@
+<h1 id="schedular">Simple Schedular - Task Manager with Kernel-List-API</h1>
+
+<p>
+  Die bereitgestellte Datei <code>linux_list.h</code> macht die
+  <strong>Linux-Listen-API</strong> für gewöhnliche C-Programme nutzbar.
+  Sie verwendet eingebettete, doppelt verkettete zirkuläre Listen
+  (intrusive doubly linked lists). Über Makros und Funktionen lassen sich
+  Elemente einfügen, verschieben, durchlaufen und entfernen.
+</p>
+<p>
+  Jedes Element enthält einen
+  <code>struct list_head</code> mit Verweisen auf Vorgänger
+  (<code>prev</code>) und Nachfolger (<code>next</code>). Das letzte Element
+  verweist wieder auf den Listenkopf. Die Nutzdaten und das Listenelement
+  liegen gemeinsam in derselben Struktur. Das <code>struct list_head</code>
+  muss in die Benutzerstruktur eingebettet werden um die Listen-API nutzen zu können.
+  Für die Speicherverwaltung der Nutzdaten ist weiterhin das Programm verantwortlich.
+</p>
+
+<p>Einfaches Beispiel:</p>
+
+<div class="alert alert-dark">
+  <pre><code class="language-c">#include "linux_list.h"
+
+struct item {
+    int value;
+    struct list_head link;
+};
+
+int main(void)
+{
+    LIST_HEAD(list_of_items);
+    struct item a = {.value = 42};
+    list_add_tail(&amp;a.link, &amp;list_of_items);
+    return 0;
+}</code></pre>
+</div>
+
+<p>
+  Im Beispiel ist <code>a</code> das Datenobjekt und <code>a.link</code>
+  sein eingebettetes Listenelement. Mit <code>list_add_tail()</code> wird
+  <code>a</code> am Ende der Liste <code>list_of_items</code> eingefügt.
+  Mit <code>list_for_each_entry()</code> können anschließend alle Objekte
+  durchlaufen werden. <code>list_del()</code> entfernt nur die Verknüpfung
+  eines Elements aus der Liste. Für Task-Objekte, die mit <code>malloc()</code>
+  reserviert wurden, muss der Speicher zusätzlich mit <code>free()</code>
+  freigegeben werden.
+</p>
+
+<p>
+  <strong>Zur Vorbereitung:</strong> Lesen und kompilieren Sie
+  <code>example_linux_list.c</code>. Das Beispiel zeigt die wichtigsten
+  Operationen im Zusammenhang und dient als Einstieg für die folgende
+  Aufgabe.
+</p>
+
+<p>
+  Laden Sie die benötigte Headerdatei <code>linux_list.h</code> mit dem folgenden Befehl in Ihr aktuelles Verzeichnis:
+</p>
+
+
+
+
+
+
+<div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="7385754">
+            wget https://raw.githubusercontent.com/hsddigitallabor/problems/adg2026/files/schedular/linux_list.h
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_7385754" type="button"><i class="fa-regular fa-clipboard"></i></button>
+    </div>
+    <div id="copyFeedback_7385754" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_7385754','7385754','copyFeedback_7385754']);</script>
+</div>
+
+
+
+
+
+
+
+
+
+<div class="border rounded my-3 overflow-hidden bg-secondary">
+
+    <div class="d-flex justify-content-between align-items-center px-3 py-2 bg-secondary border-bottom">
+        <span class="text-dark">
+            <button
+                class="btn btn-link btn-sm text-dark p-0 mr-1"
+                id="toggleCodeBtn_9187690"
+                type="button"
+                aria-expanded="true"
+                aria-controls="codeContent_9187690"
+                aria-label="Code einklappen"
+                title="Code einklappen">
+                <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <i class="fa-regular fa-file-code"></i>
+            example_linux_list.c
+        </span>
+
+        <button
+            class="btn btn-dark btn-sm"
+            id="copyCodeBtn_9187690"
+            type="button"
+            title="Python-Code kopieren">
+            <i class="fa-regular fa-clipboard"></i>
+        </button>
+    </div>
+
+    <div id="codeContent_9187690">
+        <pre class="m-0 p-3 bg-secondary"
+             style="overflow-x: auto;"><code id="9187690" class="language-c">#include &lt;assert.h&gt;
+#include &lt;stdio.h&gt;
+#include &#34;linux_list.h&#34;
+
+
+struct item {
+    int value;
+    struct list_head link; /* Embedded list node */
+};
+
+static void print_items(const struct list_head *head)
+{
+    const struct list_head *node;
+    list_for_each(node, head) {
+        const struct item *item = list_entry(node, const struct item, link);
+        printf(&#34;%d &#34;, item-&gt;value);
+    }
+    putchar(&#39;\n&#39;);
+}
+
+int main(void)
+{
+    LIST_HEAD(items); /* Initialize an empty list */
+    struct item a = { .value = 10 };
+    struct item b = { .value = 20 };
+    struct item c = { .value = 30 };
+    struct item *item, *next;
+
+    /* Append three elements: 10 -&gt; 20 -&gt; 30 */
+    list_add_tail(&amp;a.link, &amp;items);
+    list_add_tail(&amp;b.link, &amp;items);
+    list_add_tail(&amp;c.link, &amp;items);
+    printf(&#34;Initial: &#34;);
+    print_items(&amp;items);
+
+    /* Typed iteration */
+    int sum = 0;
+    list_for_each_entry(item, &amp;items, link) {
+        sum += item-&gt;value;
+    }
+    assert(sum == 60);
+
+    /* Move the last element to the front: 30 -&gt; 10 -&gt; 20 */
+    list_move(&amp;c.link, &amp;items);
+    printf(&#34;Moved:   &#34;);
+    print_items(&amp;items);
+
+    /* Remove the element with value 20 safely while iterating. */
+    list_for_each_entry_safe(item, next, &amp;items, link) {
+        if (item-&gt;value == 20) {
+            list_del_init(&amp;item-&gt;link);
+        }
+    }
+    printf(&#34;Removed: &#34;);
+    print_items(&amp;items);
+    assert(list_first_entry(&amp;items, struct item, link) == &amp;c);
+    assert(list_last_entry(&amp;items, struct item, link) == &amp;a);
+
+    /* Unlink the remaining stack-allocated items. */
+    list_del_init(&amp;a.link);
+    list_del_init(&amp;c.link);
+    assert(list_empty(&amp;items));
+    puts(&#34;List is empty.&#34;);
+    return 0;
+}
+</code></pre>
+
+        <div id="copyCodeFeedback_9187690"
+             class="alert alert-danger m-2 d-none"
+             role="alert">
+            Fehler beim Kopieren!
+        </div>
+    </div>
+
+    <script>
+        (window._cpQueue = window._cpQueue || []).push([
+            'copyCodeBtn_9187690',
+            '9187690',
+            'copyCodeFeedback_9187690'
+        ]);
+
+        (function () {
+            var toggleButton = document.getElementById('toggleCodeBtn_9187690');
+            var content = document.getElementById('codeContent_9187690');
+            var icon = toggleButton.querySelector('i');
+
+            toggleButton.addEventListener('click', function () {
+                var expanded = toggleButton.getAttribute('aria-expanded') === 'true';
+                content.hidden = expanded;
+                toggleButton.setAttribute('aria-expanded', String(!expanded));
+                toggleButton.setAttribute('aria-label', expanded ? 'Code ausklappen' : 'Code einklappen');
+                toggleButton.setAttribute('title', expanded ? 'Code ausklappen' : 'Code einklappen');
+                icon.classList.toggle('fa-chevron-down', !expanded);
+                icon.classList.toggle('fa-chevron-right', expanded);
+            });
+        })();
+    </script>
+
+</div>
+
+<p>
+  Sie können das Beispiel im Ordner mit <code>linux_list.h</code> kompilieren:
+  <div class="alert alert-primary">
+    <code class="text-dark font-weight-bold">
+      clang -Wall -Wextra -Werror example_linux_list.c -o example
+    </code>
+  </div>
+  und mit dem Befehl: <code>./example</code> ausführen
+</p>
+
+<h2 id="aufgabe">Aufgabe</h2>
+
+<p>
+  Implementieren Sie in Ihrer Datei <code>schedular.c</code> die
+  Verwaltung einer Taskliste. Jede Task enthält eine eindeutige
+  ID, eine Bezeichnung, eine Priorität und das eingebettete Listenelement.
+  Verwenden Sie den unten bereitgestellten Template-Code als Startpunkt:
+</p>
+
+
+
+
+
+
+<div class="border rounded my-3 overflow-hidden bg-secondary">
+
+    <div class="d-flex justify-content-between align-items-center px-3 py-2 bg-secondary border-bottom">
+        <span class="text-dark">
+            <i class="fa-regular fa-file-code"></i>
+            schedular.c
+        </span>
+
+        <button
+            class="btn btn-dark btn-sm"
+            id="copyCodeBtn_1407800"
+            type="button"
+            title="Template-Code kopieren">
+            <i class="fa-regular fa-clipboard"></i>
+        </button>
+    </div>
+
+    <pre class="m-0 p-3 bg-secondary"
+         style="overflow-x: auto;"><code id="1407800" class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &#34;linux_list.h&#34;
+
+struct task {
+    int id;
+    char name[50];
+    int priority;
+    struct list_head list;
+};
+
+/* Die folgenden Funktionen müssen implementiert werden: */
+void add_task(struct list_head *head,
+              int id,
+              const char *name,
+              int priority);
+void print_tasks(struct list_head *head);
+void prioritize_task(struct list_head *head);
+void remove_task(struct list_head *head, int id);
+int is_empty(struct list_head *head);
+</code></pre>
+
+    <div id="copyCodeFeedback_1407800"
+         class="alert alert-danger m-2 d-none"
+         role="alert">
+        Fehler beim Kopieren!
+    </div>
+
+    <script>
+        (window._cpQueue = window._cpQueue || []).push([
+            'copyCodeBtn_1407800',
+            '1407800',
+            'copyCodeFeedback_1407800'
+        ]);
+    </script>
+
+</div>
+
+<h4>Implementieren Sie die folgenden Funktionen:</h4>
+
+<ul>
+  <li>
+    <code>add_task(head, id, name, priority)</code> – Reserviert Speicher
+    für eine Task, speichert die übergebenen Werte und fügt sie mit
+    <code>list_add_tail()</code> am Ende der Liste ein.
+  </li>
+  <li>
+    <code>print_tasks(head)</code> – Durchläuft die Liste mit
+    <code>list_for_each_entry()</code> und gibt ID, Bezeichnung und
+    Priorität jeder Task aus.
+  </li>
+  <li>
+    <code>prioritize_task(head)</code> – Sucht die Task mit der
+    höchsten Priorität (dem kleinsten Zahlenwert) und verschiebt sie mit
+    <code>list_move()</code> an den Anfang. Bei Gleichstand zählt die
+    zuerst gefundene Task. Eine leere Liste bleibt unverändert.
+  </li>
+  <li>
+    <code>remove_task(head, id)</code> – Sucht die Task anhand ihrer
+    ID, entfernt sie mit <code>list_del()</code> und gibt ihren
+    dynamisch reservierten Speicher frei. Verwenden Sie
+    <code>list_for_each_entry_safe()</code>.
+  </li>
+  <li>
+    <code>is_empty(head)</code> – Prüft mit <code>list_empty()</code>,
+    ob die Liste leer ist. Gibt einen Wert ungleich null zurück, wenn
+    sie leer ist, sonst <code>0</code>.
+  </li>
+</ul>
+
+<h4>Zu verwendende Listenoperationen</h4>
+
+<ul>
+  <li><code>LIST_HEAD(task_list)</code> zum Initialisieren der leeren Liste</li>
+  <li><code>list_add_tail()</code> zum Hinzufügen einer Task</li>
+  <li><code>list_for_each_entry()</code> zum Durchlaufen und Ausgeben</li>
+  <li><code>list_move()</code> zum Verschieben der höchstpriorisierten Task</li>
+  <li><code>list_for_each_entry_safe()</code> zum sicheren Löschen beim Durchlaufen</li>
+  <li><code>list_del()</code> zum Entfernen eines Listenelements</li>
+  <li><code>list_empty()</code> zum Prüfen, ob die Liste leer ist</li>
+</ul>
+
+<h4>Speicherverwaltung und Rahmenbedingungen</h4>
+
+<ul>
+  <li>Reservieren Sie jede Task dynamisch mit <code>malloc()</code>.</li>
+  <li>Prüfen Sie, ob jede Speicherreservierung erfolgreich war.</li>
+  <li>Geben Sie gelöschte Tasks mit <code>free()</code> wieder frei.</li>
+  <li>Vermeiden Sie Speicherlecks und verwenden Sie keine eigene Listenimplementierung.</li>
+  <li>Verwenden Sie eindeutige Task-IDs, Prioritäten von 1 (hoch) bis 5 (niedrig) und Bezeichnungen, die in <code>name[50]</code> passen.</li>
+</ul>
+
+<h2 id="before-you-begin">Bevor Sie beginnen</h2>
+<p>Melden Sie sich bei <a href="https://cs50.dev/" target="_blank">cs50.dev</a> an, klicken Sie
+  auf Ihr Terminal und führen Sie <code
+  class="text-danger border border-dark">cd</code> ohne Parameter aus. Sie
+  sollten feststellen, dass der Prompt Ihres Terminals wie unten aussieht:</p>
+<div class="alert alert-primary"><code
+  class="text-dark font-weight-bold">$</code></div>
+<p>Als nächstes führen Sie</p>
+
+
+
+
+
+
+<div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="6175088">
+            mkdir schedular
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_6175088" type="button"><i class="fa-regular fa-clipboard"></i></button>
+    </div>
+    <div id="copyFeedback_6175088" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_6175088','6175088','copyFeedback_6175088']);</script>
+</div>
+
+<p>aus, um einen Ordner namens <code
+  class="text-danger border border-dark">schedular</code> in Ihrem Codespace
+  zu erstellen.</p>
+<p>Führen Sie anschließend</p>
+
+
+
+
+
+
+<div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="6171967">
+            cd schedular
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_6171967" type="button"><i class="fa-regular fa-clipboard"></i></button>
+    </div>
+    <div id="copyFeedback_6171967" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_6171967','6171967','copyFeedback_6171967']);</script>
+</div>
+
+<p>aus, um in dieses Verzeichnis zu wechseln. Der Prompt Ihres Terminals sollte
+  nun <code class="text-danger border border-dark">schedular/$</code> anzeigen.
+  Jetzt können Sie</p>
+
+
+
+
+
+
+<div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="5812476">
+            code schedular.c
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_5812476" type="button"><i class="fa-regular fa-clipboard"></i></button>
+    </div>
+    <div id="copyFeedback_5812476" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_5812476','5812476','copyFeedback_5812476']);</script>
+</div>
+
+<p>ausführen, um eine Datei namens <code
+  class="text-danger">schedular.c</code> zu erstellen, in der Sie Ihr
+  Programm schreiben.
+</p>
+
+<h2 id="how-to-test">So testen Sie Ihr Programm</h2>
+<p>So können Sie Ihr Programm manuell testen:</p>
+
+<ul>
+  <li>
+    Kompilieren Sie Ihr Programm im Ordner mit <code>linux_list.h</code>:
+    <div class="alert alert-primary">
+      <code class="text-dark font-weight-bold">
+        clang -Wall -Wextra -Werror schedular.c -o schedular
+      </code>
+    </div>
+    Beheben Sie alle Compilerfehler und Warnungen.
+  </li>
+  <li>
+    Initialisieren Sie in <code>main()</code> eine leere Liste mit
+    <code>LIST_HEAD(task_list)</code> und prüfen Sie
+    <code>is_empty(&amp;task_list)</code>.
+  </li>
+  <li>
+    Fügen Sie diese Tasks hinzu und geben Sie anschließend die Liste aus:
+    <ul>
+      <li>ID 101, „Dokumentation schreiben“, Priorität 3</li>
+      <li>ID 102, „Fehler beheben“, Priorität 1</li>
+      <li>ID 103, „Tests durchführen“, Priorität 2</li>
+      <li>ID 104, „Code aufräumen“, Priorität 4</li>
+    </ul>
+  </li>
+  <li>
+    Rufen Sie <code>prioritize_task()</code> auf. Task 102 muss danach
+    am Anfang der Liste stehen; die Reihenfolge der übrigen Tasks bleibt
+    erhalten.
+  </li>
+  <li>
+    Löschen Sie Task 103 mit <code>remove_task()</code> und prüfen Sie,
+    dass sie nicht mehr ausgegeben wird.
+  </li>
+  <li>
+    Löschen Sie abschließend alle verbleibenden Tasks mit sicherem
+    Durchlaufen, <code>list_del()</code> und <code>free()</code>. Prüfen
+    Sie danach, dass <code>is_empty(&amp;task_list)</code> einen Wert
+    ungleich null zurückgibt.
+  </li>
+</ul>
+
+<p>
+  <summary>Erwartete Reihenfolge nach der Priorisierung</summary>
+  <div class="alert alert-dark">
+    <pre><code>
+ID: 102 | Fehler beheben           | Priorität: 1
+ID: 101 | Dokumentation schreiben  | Priorität: 3
+ID: 103 | Tests durchführen        | Priorität: 2
+ID: 104 | Code aufräumen           | Priorität: 4</code></pre>
+  </div>
+</p>
+
+<!-- <h4>Zusatzaufgabe (optional)</h4>
+
+<p>
+  Erweitern Sie das Programm um eine Funktion, die alle Tasks nach
+  Priorität sortiert. Geben Sie sie anschließend in aufsteigender
+  Reihenfolge der Prioritätswerte aus. Verwenden Sie weiterhin ausschließlich
+  die Listenoperationen aus <code>linux_list.h</code>; kopieren Sie keine
+  Datenstrukturen.
+</p> -->
+
+<p>Sie können das folgende Kommando ausführen, um Ihren Code mit <code
+  class="text-danger">check50</code> zu überprüfen, einem Programm, das bei
+  der Abgabe verwendet wird um Ihren Code zu testen. Testen Sie Ihr Programm
+  aber auch selbst!</p>
+
+
+
+
+
+
+<div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="7463452">
+            check50 HSDDigitalLabor/problems/adg2026/schedular
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_7463452" type="button"><i class="fa-regular fa-clipboard"></i></button>
+    </div>
+    <div id="copyFeedback_7463452" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_7463452','7463452','copyFeedback_7463452']);</script>
+</div>
+
+<p>
+  Grüne Smileys <span style="font-family: monospace; color: green;">:) </span>
+  bedeuten, dass Ihr Programm einen Test bestanden hat! Rote
+  traurige Smileys <span style="font-family: monospace; color: red;">:( </span>
+  zeigen an, dass Ihr Programm etwas Unerwartetes ausgegeben
+  hat. Besuchen Sie die URL, die <code class="text-danger">check50</code>
+  ausgibt, um zu sehen, welche Eingabe <code class="text-danger">check50</code>
+  an Ihr Programm übergeben hat, welche Ausgabe erwartet wurde und welche
+  Ausgabe Ihr Programm tatsächlich geliefert hat.
+</p>
+
+<h2 id="how-to-submit">Abgabe</h2>
+<p>Führen Sie im Terminal den folgenden Befehl aus, um Ihre Arbeit einzureichen.
+</p>
+
+
+
+
+
+
+<div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="7275143">
+            submit50 HSDDigitalLabor/problems/adg2026/schedular
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_7275143" type="button"><i class="fa-regular fa-clipboard"></i></button>
+    </div>
+    <div id="copyFeedback_7275143" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_7275143','7275143','copyFeedback_7275143']);</script>
+</div>
+
+<p>
+  Bestätigen Sie die Abfrage "course's policy on academic honesty" durch Eingabe von <code>yes</code>, um die Abgabe erfolgreich abzuschließen.
+</p>
+<p></p>
+  Führen Sie den <strong>submit50</strong>-Befehl vor dem Fälligkeitsdatum aus. Sie können Ihre Lösung
+  nach dem ersten Einsenden noch ändern und erneut einreichen. Bewertet wird
+  die zuletzt eingereichte Version vor dem Fälligkeitsdatum. Nach Ablauf der
+  Frist können Sie technisch zwar noch Abgaben tätigen, Ihre Lösung wird jedoch
+  nicht mehr gewertet. Das Ergebnis kann ausschließlich mit obigem Befehl abgegeben
+  werden, eine Abgabe in Moodle ist nicht möglich.
+</p>
+
+<h2 id="how-to-mark">Markierung der Aufgabe als erledigt</h2>
+<p>Nach dem Einreichen der Lösung mit <code class="text-danger">submit50</code>,
+  nehmen Sie eine Pseudolösung in Moodle vor, indem Sie auf den Button
+  <button type="submit" class="btn btn-primary" id="sample_solution" disabled>
+    Aufgabenlösung hinzufügen</button>
+  weiter unten auf dieser Seite betätigen und in das sich öffnende Feld unter
+  "Texteingabe online" den folgenden Text ein:
+</p>
+
+
+
+
+
+
+<div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="5243269">
+            Mit submit50 abgegeben.
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_5243269" type="button"><i class="fa-regular fa-clipboard"></i></button>
+    </div>
+    <div id="copyFeedback_5243269" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_5243269','5243269','copyFeedback_5243269']);</script>
+</div>
+
+<p>Schließen Sie die Eingabe durch Klick auf den Button
+  <button type="submit" class="btn btn-primary" id="sample_save" disabled>
+    Änderungen speichern</button> unterhalb des Textfeldes ab.
+</p>
+<p>
+  Zur besseren Übersicht markieren Sie das Problem schedular.c in Moodle als erledigt,
+  indem Sie ganz oben auf dieser Seite den Button
+</p>
+<p>
+  <button class="btn btn-outline-secondary btn-sm text-nowrap" title="Problem: schedular.c  als erledigt kennzeichnen"
+    aria-label="Problem: schedular.c  als erledigt kennzeichnen" disabled>
+    Als erledigt kennzeichnen
+  </button>
+  klicken. Daraufhin erscheint der Button
+  <button class="btn btn-success btn-sm text-nowrap"
+    title="Problem: schedular.c ist als erledigt gekennzeichnet. Zum Rückgängigmachen klicken."
+    aria-label="Problem: schedular.c ist als erledigt gekennzeichnet. Zum Rückgängigmachen klicken." disabled>
+    <i class="fa fa-check" aria-hidden="true"></i> Erledigt
+  </button>
+</p>
+
+<script>
+(function () {
+    var q = window._cpQueue || [];
+    delete window._cpQueue;
+
+    function showError(feedbackId) {
+        var el = document.getElementById(feedbackId);
+        if (!el) return;
+        el.classList.remove('d-none');
+        setTimeout(function () { el.classList.add('d-none'); }, 2500);
+    }
+
+    function copyText(buttonId, codeId, feedbackId) {
+        var btn = document.getElementById(buttonId);
+        var codeEl = document.getElementById(codeId);
+        if (!btn || !codeEl) return;
+        var text = codeEl.textContent.trim();
+        btn.disabled = true;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(function () { showError(feedbackId); });
+            setTimeout(function () { btn.disabled = false; }, 500);
+            return;
+        }
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) { showError(feedbackId); }
+        document.body.removeChild(ta);
+        setTimeout(function () { btn.disabled = false; }, 1000);
+    }
+
+    for (var i = 0; i < q.length; i++) {
+        (function (btnId, codeId, fbId) {
+            var btn = document.getElementById(btnId);
+            if (!btn) return;
+            btn.addEventListener('click', function () { copyText(btnId, codeId, fbId); });
+        })(q[i][0], q[i][1], q[i][2]);
+    }
+})();
+</script>
+<p class="text-muted text-right text-nowrap" style="font-size: 0.6em;">generated 2026-12-09 12:30:26</p>
