@@ -191,35 +191,7 @@
 
 <details>
   <summary>Ausgangscode anzeigen</summary>
-
-  <pre><code class="language-c">#include &lt;stdbool.h&gt;
-#include &lt;stdlib.h&gt;
-
-#ifndef BINARY_TREE_TYPES_DEFINED
-#define BINARY_TREE_TYPES_DEFINED
-
-typedef struct Node {
-  int value;
-  struct Node *left;
-  struct Node *right;
-} Node;
-
-Node *newNode(int value, Node *left, Node *right);
-Node *insert(int value, Node *tree);
-bool exists(int value, Node *tree);
-void freeTree(Node *tree);
-#endif
-
-Node *newNode(int value, Node *left, Node *right) {}
-
-Node *insert(int value, Node *tree) {}
-
-bool exists(int value, Node *tree) {}
-
-void freeTree(Node *tree) {}
-
-int main(void) {}
-</code></pre>
+  {% include "code_box_template_with_cp.html" %}
 </details>
 
 {% include "how_to_test_head.html" %}

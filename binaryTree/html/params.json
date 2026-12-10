@@ -3,5 +3,6 @@
     "title": "Binary Tree in C",
     "foldername": "binaryTree",
     "filename": "tree.c",
+    "code_template": "template.c",
     "asciicast_id": ""
 }
