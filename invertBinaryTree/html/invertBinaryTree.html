@@ -1,0 +1,506 @@
+﻿<h1 id="invertBinaryTree">Invert Binary Tree</h1>
+
+<p>
+  In dieser Aufgabe implementieren Sie die Funktion <code>invertTree()</code>,
+  die einen Binärbaum in der Programmiersprache C <em>invertiert</em>, also an
+  seiner vertikalen Mittelachse spiegelt.
+
+  Ein Binärbaum besteht aus einzelnen Elementen, sogenannten
+  <code>Nodes</code>. Jeder Knoten speichert einen ganzzahligen Wert
+  (<code>value</code>) sowie je einen Zeiger auf sein linkes
+  (<code>left</code>) und sein rechtes Kind (<code>right</code>).
+  Besitzt ein Knoten kein linkes oder rechtes Kind, zeigt der
+  entsprechende Zeiger auf <code>NULL</code>.
+</p>
+
+<p>
+  Beim Invertieren werden bei <strong>jedem</strong> Knoten des Baums das
+  linke und das rechte Kind vertauscht &ndash; samt der jeweiligen Teilbäume.
+  Beispiel:
+</p>
+
+<div class="row">
+  <div class="col-md-6">
+    <p class="mb-1"><strong>Vorher</strong></p>
+    <pre>
+        4
+      /   \
+     2     7
+    / \   / \
+   1   3 6   9
+</pre>
+  </div>
+  <div class="col-md-6">
+    <p class="mb-1"><strong>Nachher</strong></p>
+    <pre>
+        4
+      /   \
+     7     2
+    / \   / \
+   9   6 3   1
+</pre>
+  </div>
+</div>
+
+<p>
+  Implementieren Sie die Funktion, die in der vorgegebenen Datei
+  <code>invert.c</code> deklariert ist.
+</p>
+
+<h4>Funktionsübersicht</h4>
+
+<ul>
+  <li>
+    <code>invertTree(Node *root)</code> &ndash; Invertiert den Baum, auf
+    dessen Wurzel <code>root</code> zeigt, und gibt einen Zeiger auf die
+    Wurzel des invertierten Baums zurück. Ist <code>root</code>
+    gleich <code>NULL</code>, wird <code>NULL</code> zurückgegeben.
+  </li>
+</ul>
+
+<p>
+  Die Funktion soll den Baum <strong>in place</strong> verändern. Das
+  bedeutet: Es werden keine neuen Knoten erzeugt und keine Knoten
+  freigegeben, sondern lediglich die <code>left</code>- und
+  <code>right</code>-Zeiger der vorhandenen Knoten umgehängt. Die
+  zurückgegebene Wurzel ist daher derselbe Zeiger, der übergeben wurde.
+</p>
+
+<details>
+  <summary>Hinweise</summary>
+  <ul>
+    <li>
+      Der Baum ist rekursiv aufgebaut: Jedes Kind ist selbst die Wurzel
+      eines (kleineren) Binärbaums. Überlegen Sie, wie sich die Aufgabe
+      rekursiv lösen lässt, und welcher Fall die Rekursion beendet.
+    </li>
+    <!-- <li>
+      Behandeln Sie zuerst den Basisfall <code>root == NULL</code>.
+    </li>
+    <li>
+      Beim Vertauschen von <code>left</code> und <code>right</code> geht
+      ein Zeiger verloren, wenn Sie ihn überschreiben. Verwenden Sie eine
+      Hilfsvariable.
+    </li> -->
+    <li>
+      Vergessen Sie nicht, auch die beiden Teilbäume zu invertieren, nicht
+      nur die Kinder der Wurzel.
+    </li>
+    <li>
+      Achten Sie darauf, dass auch Knoten mit nur einem Kind korrekt
+      behandelt werden, etwa ein einzelnes linkes Kind, das anschließend
+      rechts hängen muss.
+    </li>
+  </ul>
+</details>
+
+<h4>Speicherverwaltung und Zeiger</h4>
+
+<p>
+  Beachten Sie folgende Vorgaben:
+</p>
+
+<ul>
+  <li>
+    <code>invertTree()</code> darf weder <code>malloc()</code> noch
+    <code>free()</code> aufrufen. Der Speicher der Knoten gehört dem
+    Aufrufer und wird von diesem freigegeben z.B. Ihrer main()-Funktion.
+  </li>
+  <li>
+    Nach dem Aufruf muss jeder Knoten des ursprünglichen Baums weiterhin
+    genau einmal im invertierten Baum enthalten sein. Es dürfen keine
+    Knoten verloren gehen oder doppelt eingehängt werden.
+  </li>
+  <li>
+    Die Funktion muss auch mit einem <code>NULL</code>-Zeiger umgehen
+    können und in diesem Fall <code>NULL</code> zurückgeben.
+  </li>
+  <li>
+    Das zweimalige Invertieren desselben Baums muss den ursprünglichen
+    Baum wiederherstellen.
+  </li>
+</ul>
+
+<!-- <p></p>
+<h2 id="demo">Demo</h2>
+<p>
+  <script async="" data-autoplay="1" data-cols="80" data-loop="1" data-rows="12"
+  id="asciicast-"
+  src="https://asciinema.org/a/.js">
+  </script>
+</p> -->
+
+<h2 id="before-you-begin">Bevor Sie beginnen</h2>
+<p>Melden Sie sich bei <a href="https://cs50.dev/" target="_blank">cs50.dev</a> an, klicken Sie
+  auf Ihr Terminal und führen Sie <code
+  class="text-danger border border-dark">cd</code> ohne Parameter aus. Sie
+  sollten feststellen, dass der Prompt Ihres Terminals wie unten aussieht:</p>
+<div class="alert alert-primary"><code
+  class="text-dark font-weight-bold">$</code></div>
+<p>Als nächstes führen Sie</p>
+
+
+
+
+
+
+<div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="7415785">
+            mkdir invertBinaryTree
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_7415785" type="button"><i class="fa-regular fa-clipboard"></i></button>
+    </div>
+    <div id="copyFeedback_7415785" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_7415785','7415785','copyFeedback_7415785']);</script>
+</div>
+
+<p>aus, um einen Ordner namens <code
+  class="text-danger border border-dark">invertBinaryTree</code> in Ihrem Codespace
+  zu erstellen.</p>
+<p>Führen Sie anschließend</p>
+
+
+
+
+
+
+<div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="6027906">
+            cd invertBinaryTree
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_6027906" type="button"><i class="fa-regular fa-clipboard"></i></button>
+    </div>
+    <div id="copyFeedback_6027906" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_6027906','6027906','copyFeedback_6027906']);</script>
+</div>
+
+<p>aus, um in dieses Verzeichnis zu wechseln. Der Prompt Ihres Terminals sollte
+  nun <code class="text-danger border border-dark">invertBinaryTree/$</code> anzeigen.
+  Jetzt können Sie</p>
+
+
+
+
+
+
+<div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="2328910">
+            code invert.c
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_2328910" type="button"><i class="fa-regular fa-clipboard"></i></button>
+    </div>
+    <div id="copyFeedback_2328910" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_2328910','2328910','copyFeedback_2328910']);</script>
+</div>
+
+<p>ausführen, um eine Datei namens <code
+  class="text-danger">invert.c</code> zu erstellen, in der Sie Ihr
+  Programm schreiben.
+</p>
+
+<h4>Ausgangscode</h4>
+
+<p>
+  Verwenden Sie den folgenden Code als Ausgangspunkt für Ihre
+  Implementierung. Ergänzen Sie den Funktionskörper von
+  <code>invertTree()</code>.
+</p>
+
+<details>
+  <summary>Ausgangscode anzeigen</summary>
+
+  
+
+
+
+
+<div class="border rounded my-3 overflow-hidden bg-secondary">
+
+    <div class="d-flex justify-content-between align-items-center px-3 py-2 bg-secondary border-bottom">
+        <span class="text-dark">
+            <i class="fa-regular fa-file-code"></i>
+            invert.c
+        </span>
+
+        <button
+            class="btn btn-dark btn-sm"
+            id="copyCodeBtn_6904973"
+            type="button"
+            title="Template-Code kopieren">
+            <i class="fa-regular fa-clipboard"></i>
+        </button>
+    </div>
+
+    <pre class="m-0 p-3 bg-secondary"
+         style="overflow-x: auto;"><code id="6904973" class="language-c">#include &lt;stdlib.h&gt;
+
+#ifndef BINARY_TREE_TYPES_DEFINED
+#define BINARY_TREE_TYPES_DEFINED
+
+typedef struct Node {
+  int value;
+  struct Node *left;
+  struct Node *right;
+} Node;
+
+Node *invertTree(Node *root);
+#endif
+
+Node *invertTree(Node *root) {}
+
+int main(void) {}</code></pre>
+
+    <div id="copyCodeFeedback_6904973"
+         class="alert alert-danger m-2 d-none"
+         role="alert">
+        Fehler beim Kopieren!
+    </div>
+
+    <script>
+        (window._cpQueue = window._cpQueue || []).push([
+            'copyCodeBtn_6904973',
+            '6904973',
+            'copyCodeFeedback_6904973'
+        ]);
+    </script>
+
+</div>
+
+</details>
+
+<h2 id="how-to-test">So testen Sie Ihr Programm</h2>
+<p>So können Sie Ihr Programm manuell testen:</p>
+
+<ul>
+  <li>
+    Nutzen Sie Ihre main-Methode, um Ihre Testfälle zu implementieren.
+    Da Ihr Baum aus <code>Node</code>-Strukturen besteht, können Sie
+    kleine Bäume einfach als lokale Variablen anlegen, zum Beispiel
+    <code>Node a = {1, NULL, NULL};</code>, und die Zeiger von Hand
+    verknüpfen.
+  </li>
+  <li>
+    Kompilieren Sie Ihr Programm mit:
+    <div class="alert alert-primary">
+      <code class="text-dark font-weight-bold">
+        clang -Wall -Wextra -Werror invert.c -o invert
+      </code>
+    </div>
+    Beheben Sie alle Compilerfehler und Warnungen.
+  </li>
+
+  <li>
+    Testen Sie zunächst den leeren Baum: <code>invertTree(NULL)</code>
+    muss <code>NULL</code> zurückgeben.
+  </li>
+
+  <li>
+    Testen Sie einen Baum, der nur aus einem einzelnen Knoten besteht.
+    Dieser muss unverändert bleiben.
+  </li>
+
+  <li>
+    Testen Sie eine Wurzel mit zwei Kindern, mit nur einem linken Kind
+    und mit nur einem rechten Kind. Überprüfen Sie jeweils die
+    <code>left</code>- und <code>right</code>-Zeiger.
+  </li>
+
+  <li>
+    Testen Sie größere Bäume, beispielsweise einen vollständigen Baum
+    mit drei Ebenen, einen Baum mit ungleich tiefen Teilbäumen und eine
+    Kette, in der jeder Knoten nur ein linkes Kind hat. Nach dem
+    Invertieren muss die Kette nach rechts verlaufen.
+  </li>
+
+  <li>
+    Invertieren Sie einen Baum zweimal und überprüfen Sie, dass wieder
+    der ursprüngliche Baum vorliegt.
+  </li>
+
+  <li>
+    Überprüfen Sie, dass der Rückgabewert von <code>invertTree()</code>
+    derselbe Zeiger ist wie die übergebene Wurzel.
+  </li>
+
+  <li>
+    Prüfen Sie Ihr Programm mit <code>valgrind</code> auf ungültige
+    Speicherzugriffe und Speicherlecks, sofern Sie Ihre Testbäume
+    mit <code>malloc()</code> erzeugen:
+    <div class="alert alert-primary">
+      <code class="text-dark font-weight-bold">
+        valgrind --leak-check=full ./invert
+      </code>
+    </div>
+  </li>
+</ul>
+
+<p>Sie können das folgende Kommando ausführen, um Ihren Code mit <code
+  class="text-danger">check50</code> zu überprüfen, einem Programm, das bei
+  der Abgabe verwendet wird um Ihren Code zu testen. Testen Sie Ihr Programm
+  aber auch selbst!</p>
+
+
+
+
+
+
+<div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="1904770">
+            check50 HSDDigitalLabor/problems/adg2026/invertBinaryTree
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_1904770" type="button"><i class="fa-regular fa-clipboard"></i></button>
+    </div>
+    <div id="copyFeedback_1904770" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_1904770','1904770','copyFeedback_1904770']);</script>
+</div>
+
+<p>
+  Grüne Smileys <span style="font-family: monospace; color: green;">:) </span>
+  bedeuten, dass Ihr Programm einen Test bestanden hat! Rote
+  traurige Smileys <span style="font-family: monospace; color: red;">:( </span>
+  zeigen an, dass Ihr Programm etwas Unerwartetes ausgegeben
+  hat. Besuchen Sie die URL, die <code class="text-danger">check50</code>
+  ausgibt, um zu sehen, welche Eingabe <code class="text-danger">check50</code>
+  an Ihr Programm übergeben hat, welche Ausgabe erwartet wurde und welche
+  Ausgabe Ihr Programm tatsächlich geliefert hat.
+</p>
+
+<h2 id="how-to-submit">Abgabe</h2>
+<p>Führen Sie im Terminal den folgenden Befehl aus, um Ihre Arbeit einzureichen.
+</p>
+
+
+
+
+
+
+<div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="2059855">
+            submit50 HSDDigitalLabor/problems/adg2026/invertBinaryTree
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_2059855" type="button"><i class="fa-regular fa-clipboard"></i></button>
+    </div>
+    <div id="copyFeedback_2059855" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_2059855','2059855','copyFeedback_2059855']);</script>
+</div>
+
+<p>
+  Bestätigen Sie die Abfrage "course's policy on academic honesty" durch Eingabe von <code>yes</code>, um die Abgabe erfolgreich abzuschließen.
+</p>
+<p></p>
+  Führen Sie den <strong>submit50</strong>-Befehl vor dem Fälligkeitsdatum aus. Sie können Ihre Lösung
+  nach dem ersten Einsenden noch ändern und erneut einreichen. Bewertet wird
+  die zuletzt eingereichte Version vor dem Fälligkeitsdatum. Nach Ablauf der
+  Frist können Sie technisch zwar noch Abgaben tätigen, Ihre Lösung wird jedoch
+  nicht mehr gewertet. Das Ergebnis kann ausschließlich mit obigem Befehl abgegeben
+  werden, eine Abgabe in Moodle ist nicht möglich.
+</p>
+
+<h2 id="how-to-mark">Markierung der Aufgabe als erledigt</h2>
+<p>Nach dem Einreichen der Lösung mit <code class="text-danger">submit50</code>,
+  nehmen Sie eine Pseudolösung in Moodle vor, indem Sie auf den Button
+  <button type="submit" class="btn btn-primary" id="sample_solution" disabled>
+    Aufgabenlösung hinzufügen</button>
+  weiter unten auf dieser Seite betätigen und in das sich öffnende Feld unter
+  "Texteingabe online" den folgenden Text ein:
+</p>
+
+
+
+
+
+
+<div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="9133019">
+            Mit submit50 abgegeben.
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_9133019" type="button"><i class="fa-regular fa-clipboard"></i></button>
+    </div>
+    <div id="copyFeedback_9133019" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_9133019','9133019','copyFeedback_9133019']);</script>
+</div>
+
+<p>Schließen Sie die Eingabe durch Klick auf den Button
+  <button type="submit" class="btn btn-primary" id="sample_save" disabled>
+    Änderungen speichern</button> unterhalb des Textfeldes ab.
+</p>
+<p>
+  Zur besseren Übersicht markieren Sie das Problem invert.c in Moodle als erledigt,
+  indem Sie ganz oben auf dieser Seite den Button
+</p>
+<p>
+  <button class="btn btn-outline-secondary btn-sm text-nowrap" title="Problem: invert.c  als erledigt kennzeichnen"
+    aria-label="Problem: invert.c  als erledigt kennzeichnen" disabled>
+    Als erledigt kennzeichnen
+  </button>
+  klicken. Daraufhin erscheint der Button
+  <button class="btn btn-success btn-sm text-nowrap"
+    title="Problem: invert.c ist als erledigt gekennzeichnet. Zum Rückgängigmachen klicken."
+    aria-label="Problem: invert.c ist als erledigt gekennzeichnet. Zum Rückgängigmachen klicken." disabled>
+    <i class="fa fa-check" aria-hidden="true"></i> Erledigt
+  </button>
+</p>
+
+<script>
+(function () {
+    var q = window._cpQueue || [];
+    delete window._cpQueue;
+
+    function showError(feedbackId) {
+        var el = document.getElementById(feedbackId);
+        if (!el) return;
+        el.classList.remove('d-none');
+        setTimeout(function () { el.classList.add('d-none'); }, 2500);
+    }
+
+    function copyText(buttonId, codeId, feedbackId) {
+        var btn = document.getElementById(buttonId);
+        var codeEl = document.getElementById(codeId);
+        if (!btn || !codeEl) return;
+        var text = codeEl.textContent.trim();
+        btn.disabled = true;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(function () { showError(feedbackId); });
+            setTimeout(function () { btn.disabled = false; }, 500);
+            return;
+        }
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) { showError(feedbackId); }
+        document.body.removeChild(ta);
+        setTimeout(function () { btn.disabled = false; }, 1000);
+    }
+
+    for (var i = 0; i < q.length; i++) {
+        (function (btnId, codeId, fbId) {
+            var btn = document.getElementById(btnId);
+            if (!btn) return;
+            btn.addEventListener('click', function () { copyText(btnId, codeId, fbId); });
+        })(q[i][0], q[i][1], q[i][2]);
+    }
+})();
+</script>
+<p class="text-muted text-right text-nowrap" style="font-size: 0.6em;">generated 2026-12-10 12:10:28</p>
