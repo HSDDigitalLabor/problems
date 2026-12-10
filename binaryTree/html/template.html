@@ -1,0 +1,295 @@
+﻿{% include "header.html" %}
+
+<p>
+  In dieser Aufgabe implementieren Sie einen <strong>binären Suchbaum</strong>
+  (Binary Search Tree, BST) in der Programmiersprache C. Dazu implementieren
+  Sie die Funktionen <code>insert()</code>, <code>exists()</code> und
+  <code>freeTree()</code>.
+</p>
+
+<p>
+  Ein binärer Suchbaum besteht aus einzelnen Elementen, sogenannten
+  <code>Nodes</code>. Jeder Knoten speichert einen ganzzahligen Wert
+  (<code>value</code>) sowie je einen Zeiger auf sein linkes
+  (<code>left</code>) und sein rechtes Kind (<code>right</code>).
+  Besitzt ein Knoten kein linkes oder rechtes Kind, zeigt der
+  entsprechende Zeiger auf <code>NULL</code>.
+</p>
+
+<h4>Aufbau eines binären Suchbaums</h4>
+
+<p>
+  Ein binärer Suchbaum besitzt eine besondere Ordnung:
+</p>
+
+<ul>
+  <li>
+    Alle Werte im linken Teilbaum eines Knotens sind kleiner als
+    der Wert des Knotens.
+  </li>
+  <li>
+    Alle Werte im rechten Teilbaum sind größer oder gleich dem
+    Wert des Knotens.
+  </li>
+  <li>
+    Diese Eigenschaft gilt für jeden Knoten des Baums.
+  </li>
+</ul>
+
+<p>
+  Beispiel eines binären Suchbaums:
+</p>
+
+<div class="row">
+  <div class="col-md-6">
+    <p class="mb-1"><strong>Binärer Suchbaum</strong></p>
+    <pre>
+        5
+       / \
+      3   8
+     / \ / \
+    2  4 7  9
+</pre>
+  </div>
+  <div class="col-md-6">
+    <p class="mb-1"><strong>Einfügen des Wertes 6</strong></p>
+    <pre>
+        5
+       / \
+      3   8
+     / \ / \
+    2  4 7  9
+         /
+        6
+</pre>
+  </div>
+</div>
+
+<p>
+  Beim Einfügen eines neuen Wertes wird der Baum ausgehend von der
+  Wurzel durchsucht. Ist der neue Wert kleiner als der aktuelle
+  Knotenwert, wird im linken Teilbaum weitergesucht. Andernfalls
+  wird im rechten Teilbaum weitergesucht. Sobald ein
+  <code>NULL</code>-Zeiger erreicht wird, wird dort ein neuer Knoten
+  eingefügt.
+</p>
+
+<h4>Funktionsübersicht</h4>
+
+<ul>
+  <li>
+    <code>insert(int value, Node *tree)</code> &ndash;
+    Fügt einen neuen Wert in den binären Suchbaum ein und gibt
+    einen Zeiger auf die Wurzel des resultierenden Baums zurück.
+    Ist <code>tree</code> gleich <code>NULL</code>, wird ein neuer
+    Wurzelknoten erzeugt.
+  </li>
+  <li>
+    <code>exists(int value, Node *tree)</code> &ndash;
+    Überprüft, ob der angegebene Wert im Baum vorhanden ist.
+    Die Funktion gibt <code>true</code> zurück, wenn der Wert
+    gefunden wird, andernfalls <code>false</code>.
+  </li>
+  <li>
+    <code>freeTree(Node *tree)</code> &ndash;
+    Gibt den gesamten Speicher des Baums frei. Dabei müssen
+    alle Knoten des Baums freigegeben werden.
+  </li>
+  <li>
+    <code>newNode(int value, Node *left, Node *right)</code> &ndash;
+    Erzeugt einen neuen Knoten und initialisiert dessen Wert und
+    Zeiger.
+  </li>
+</ul>
+
+<h4>Hinweise</h4>
+
+<details>
+  <summary>Hinweise zur Implementierung</summary>
+
+  <ul>
+    <li>
+      <strong>Rekursion:</strong>
+      Ein binärer Suchbaum ist rekursiv aufgebaut. Jeder Teilbaum
+      ist selbst wieder ein binärer Suchbaum. Überlegen Sie, wie
+      sich die Funktionen mithilfe rekursiver Aufrufe implementieren
+      lassen.
+    </li>
+    <li>
+      <strong>Basisfall:</strong>
+      Überlegen Sie, was passieren muss, wenn ein Teilbaum
+      <code>NULL</code> ist. Dies ist insbesondere für
+      <code>insert()</code> und <code>exists()</code> wichtig.
+    </li>
+    <li>
+      <strong>Zeiger:</strong>
+      Beachten Sie, dass <code>insert()</code> einen Zeiger auf
+      die neue Wurzel zurückgibt. Dieser Rückgabewert muss beim
+      rekursiven Einfügen dem entsprechenden Kindzeiger zugewiesen
+      werden.
+    </li>
+    <li>
+      <strong>Duplikate:</strong>
+      Falls ein Wert bereits im Baum vorhanden ist, wird ein
+      weiterer Knoten mit diesem Wert im rechten Teilbaum eingefügt.
+    </li>
+    <li>
+      <strong>Speicherverwaltung:</strong>
+      Jeder neu eingefügte Knoten wird dynamisch mit
+      <code>malloc()</code> angelegt. Vergessen Sie nicht,
+      den Speicher später mit <code>free()</code> freizugeben.
+    </li>
+  </ul>
+</details>
+
+<h4>Speicherverwaltung und Zeiger</h4>
+
+<p>
+  Beachten Sie folgende Vorgaben:
+</p>
+
+<ul>
+  <li>
+    Die Funktion <code>newNode()</code> ist bereits implementiert.
+    Sie verwendet <code>malloc()</code>, um einen neuen Knoten
+    anzulegen.
+  </li>
+  <li>
+    <code>insert()</code> muss den Zeiger auf die Wurzel des
+    resultierenden Baums zurückgeben. Insbesondere muss der
+    Rückgabewert beim Einfügen in einen leeren Baum übernommen
+    werden.
+  </li>
+  <li>
+    <code>exists()</code> darf den Baum nicht verändern.
+  </li>
+  <li>
+    <code>freeTree()</code> muss alle Knoten des Baums genau einmal
+    freigeben. Ein leerer Baum (<code>NULL</code>) muss ebenfalls
+    korrekt behandelt werden.
+  </li>
+  <li>
+    Die Funktion <code>insert()</code> soll bei mehrfach
+    vorkommenden Werten einen weiteren Knoten im rechten Teilbaum
+    einfügen.
+  </li>
+</ul>
+
+<!-- {% include "demo.html" %} -->
+
+{% include "before_you_begin.html" %}
+
+<h4>Ausgangscode</h4>
+
+<p>
+  Verwenden Sie den folgenden Code als Ausgangspunkt für Ihre
+  Implementierung. Ergänzen Sie die Funktionskörper von
+  <code>insert()</code>, <code>exists()</code> und
+  <code>freeTree()</code>. Die Funktion <code>newNode()</code>
+  ist bereits vollständig implementiert.
+</p>
+
+<details>
+  <summary>Ausgangscode anzeigen</summary>
+
+  <pre><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stdlib.h&gt;
+
+#ifndef BINARY_TREE_TYPES_DEFINED
+#define BINARY_TREE_TYPES_DEFINED
+
+typedef struct Node {
+  int value;
+  struct Node *left;
+  struct Node *right;
+} Node;
+
+Node *newNode(int value, Node *left, Node *right);
+Node *insert(int value, Node *tree);
+bool exists(int value, Node *tree);
+void freeTree(Node *tree);
+#endif
+
+Node *newNode(int value, Node *left, Node *right) {}
+
+Node *insert(int value, Node *tree) {}
+
+bool exists(int value, Node *tree) {}
+
+void freeTree(Node *tree) {}
+
+int main(void) {}
+</code></pre>
+</details>
+
+{% include "how_to_test_head.html" %}
+
+<ul>
+  <li>
+    Nutzen Sie Ihre <code>main()</code>-Methode, um eigene Testfälle
+    zu implementieren.
+  </li>
+
+  <li>
+    Kompilieren Sie Ihr Programm mit:
+    <div class="alert alert-primary">
+      <code class="text-dark font-weight-bold">
+        clang -Wall -Wextra -Werror tree.c -o tree
+      </code>
+    </div>
+    Beheben Sie alle Compilerfehler und Warnungen.
+  </li>
+
+  <li>
+    Testen Sie zunächst das Einfügen in einen leeren Baum.
+    Nach <code>tree = insert(5, NULL)</code> muss ein neuer
+    Knoten mit dem Wert <code>5</code> existieren.
+  </li>
+
+  <li>
+    Fügen Sie mehrere Werte ein und überprüfen Sie, ob der Baum
+    die Eigenschaften eines binären Suchbaums erfüllt.
+    Testen Sie sowohl Werte, die in den linken Teilbaum gehören,
+    als auch Werte für den rechten Teilbaum.
+  </li>
+
+  <li>
+    Testen Sie das Einfügen von Werten in aufsteigender und
+    absteigender Reihenfolge. Dadurch entstehen Bäume, die nur
+    nach rechts beziehungsweise nur nach links verlaufen.
+  </li>
+
+  <li>
+    Testen Sie das Einfügen doppelter Werte. Diese müssen im
+    rechten Teilbaum des entsprechenden Knotens eingefügt werden.
+  </li>
+
+  <li>
+    Überprüfen Sie <code>exists()</code> mit Werten, die im Baum
+    vorhanden sind, und mit Werten, die nicht vorkommen.
+    Testen Sie auch die Suche in einem leeren Baum.
+  </li>
+
+  <li>
+    Testen Sie <code>freeTree()</code> sowohl mit einem leeren
+    Baum als auch mit einem Baum, der mehrere Knoten enthält.
+  </li>
+
+  <li>
+    Überprüfen Sie Ihr Programm mit <code>valgrind</code> auf
+    ungültige Speicherzugriffe und Speicherlecks:
+    <div class="alert alert-primary">
+      <code class="text-dark font-weight-bold">
+        valgrind --leak-check=full ./tree
+      </code>
+    </div>
+  </li>
+</ul>
+
+{% include "how_to_test_auto.html" %}
+
+{% include "how_to_submit.html" %}
+
+{% include "how_to_mark_in_moodle.html" %}
+
+{% include "footer.html" %}
