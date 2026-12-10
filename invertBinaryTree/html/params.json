@@ -3,5 +3,6 @@
     "title": "Invert Binary Tree",
     "foldername": "invertBinaryTree",
     "filename": "invert.c",
+    "code_template": "template.c",
     "asciicast_id": ""
 }

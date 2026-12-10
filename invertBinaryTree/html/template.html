@@ -136,30 +136,8 @@
 <details>
   <summary>Ausgangscode anzeigen</summary>
 
-  <pre><code class="language-c">#include &lt;stdlib.h&gt;
+  {% include "code_box_template_with_cp.html" %}
 
-#ifndef BINARY_TREE_TYPES_DEFINED
-#define BINARY_TREE_TYPES_DEFINED
-
-typedef struct Node {
-    int value;
-    struct Node *left;
-    struct Node *right;
-} Node;
-
-Node *invertTree(Node *root);
-#endif
-
-// Invert the binary tree in place and return its root
-Node *invertTree(Node *root)
-{
-    return NULL;
-}
-
-int main(void)
-{
-    return 0;
-}</code></pre>
 </details>
 
 {% include "how_to_test_head.html" %}
