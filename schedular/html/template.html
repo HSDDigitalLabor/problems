@@ -145,13 +145,15 @@ int main(void)
 
 <ul>
   <li>
-    Kompilieren Sie Ihr Programm im Ordner mit <code>linux_list.h</code>:
-    <div class="alert alert-primary">
-      <code class="text-dark font-weight-bold">
-        clang -Wall -Wextra -Werror {{ filename }} -o schedular
-      </code>
-    </div>
+    Kompilieren Sie Ihr Programm im Ordner mit <code>linux_list.h</code> mit:
+      {% set command="clang -Wall -Wextra -Werror -g schedular.c -o schedular" %}
+      {% include "command_box_with_cp.html" %}
     Beheben Sie alle Compilerfehler und Warnungen.
+  </li>
+  <li>
+    Zur Diagnose von Laufzeitfehlern führen Sie Ihr Programm mit valgrind aus:
+      {% set command="valgrind --leak-check=full ./schedular" %}
+      {% include "command_box_with_cp.html" %}
   </li>
   <li>
     Initialisieren Sie in <code>main()</code> eine leere Liste mit

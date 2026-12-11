@@ -65,15 +65,15 @@ int main(void)
 
 <div class="alert alert-primary">
     <div class="d-flex gap-2">
-        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="7385754">
-            wget https://raw.githubusercontent.com/hsddigitallabor/problems/adg2026/files/schedular/linux_list.h
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="7502086">
+            wget https://raw.githubusercontent.com/hsddigitallabor/problems/adg2026/schedular/html/linux_list.h
         </code>
-        <button class="btn btn-secondary" id="copyCmdBtn_7385754" type="button"><i class="fa-regular fa-clipboard"></i></button>
+        <button class="btn btn-secondary" id="copyCmdBtn_7502086" type="button"><i class="fa-regular fa-clipboard"></i></button>
     </div>
-    <div id="copyFeedback_7385754" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+    <div id="copyFeedback_7502086" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
         Fehler beim Kopieren!
     </div>
-    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_7385754','7385754','copyFeedback_7385754']);</script>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_7502086','7502086','copyFeedback_7502086']);</script>
 </div>
 
 
@@ -90,10 +90,10 @@ int main(void)
         <span class="text-dark">
             <button
                 class="btn btn-link btn-sm text-dark p-0 mr-1"
-                id="toggleCodeBtn_9187690"
+                id="toggleCodeBtn_3401217"
                 type="button"
                 aria-expanded="true"
-                aria-controls="codeContent_9187690"
+                aria-controls="codeContent_3401217"
                 aria-label="Code einklappen"
                 title="Code einklappen">
                 <i class="fa-solid fa-chevron-down"></i>
@@ -104,16 +104,16 @@ int main(void)
 
         <button
             class="btn btn-dark btn-sm"
-            id="copyCodeBtn_9187690"
+            id="copyCodeBtn_3401217"
             type="button"
             title="Python-Code kopieren">
             <i class="fa-regular fa-clipboard"></i>
         </button>
     </div>
 
-    <div id="codeContent_9187690">
+    <div id="codeContent_3401217">
         <pre class="m-0 p-3 bg-secondary"
-             style="overflow-x: auto;"><code id="9187690" class="language-c">#include &lt;assert.h&gt;
+             style="overflow-x: auto;"><code id="3401217" class="language-c">#include &lt;assert.h&gt;
 #include &lt;stdio.h&gt;
 #include &#34;linux_list.h&#34;
 
@@ -180,7 +180,7 @@ int main(void)
 }
 </code></pre>
 
-        <div id="copyCodeFeedback_9187690"
+        <div id="copyCodeFeedback_3401217"
              class="alert alert-danger m-2 d-none"
              role="alert">
             Fehler beim Kopieren!
@@ -189,14 +189,14 @@ int main(void)
 
     <script>
         (window._cpQueue = window._cpQueue || []).push([
-            'copyCodeBtn_9187690',
-            '9187690',
-            'copyCodeFeedback_9187690'
+            'copyCodeBtn_3401217',
+            '3401217',
+            'copyCodeFeedback_3401217'
         ]);
 
         (function () {
-            var toggleButton = document.getElementById('toggleCodeBtn_9187690');
-            var content = document.getElementById('codeContent_9187690');
+            var toggleButton = document.getElementById('toggleCodeBtn_3401217');
+            var content = document.getElementById('codeContent_3401217');
             var icon = toggleButton.querySelector('i');
 
             toggleButton.addEventListener('click', function () {
@@ -247,7 +247,7 @@ int main(void)
 
         <button
             class="btn btn-dark btn-sm"
-            id="copyCodeBtn_1407800"
+            id="copyCodeBtn_2168610"
             type="button"
             title="Template-Code kopieren">
             <i class="fa-regular fa-clipboard"></i>
@@ -255,7 +255,7 @@ int main(void)
     </div>
 
     <pre class="m-0 p-3 bg-secondary"
-         style="overflow-x: auto;"><code id="1407800" class="language-c">#include &lt;stdio.h&gt;
+         style="overflow-x: auto;"><code id="2168610" class="language-c">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;string.h&gt;
 #include &#34;linux_list.h&#34;
@@ -267,7 +267,17 @@ struct task {
     struct list_head list;
 };
 
-/* Die folgenden Funktionen müssen implementiert werden: */
+static void set_task_name(char name[50], const char *source)
+{
+    if (source != NULL) {
+        strncpy(name, source, 49);
+        name[49] = &#39;\0&#39;;
+    } else {
+        name[0] = &#39;\0&#39;;
+    }
+}
+
+/* Die folgenden Funktionen sind zu implementieren: */
 void add_task(struct list_head *head,
               int id,
               const char *name,
@@ -278,7 +288,7 @@ void remove_task(struct list_head *head, int id);
 int is_empty(struct list_head *head);
 </code></pre>
 
-    <div id="copyCodeFeedback_1407800"
+    <div id="copyCodeFeedback_2168610"
          class="alert alert-danger m-2 d-none"
          role="alert">
         Fehler beim Kopieren!
@@ -286,9 +296,9 @@ int is_empty(struct list_head *head);
 
     <script>
         (window._cpQueue = window._cpQueue || []).push([
-            'copyCodeBtn_1407800',
-            '1407800',
-            'copyCodeFeedback_1407800'
+            'copyCodeBtn_2168610',
+            '2168610',
+            'copyCodeFeedback_2168610'
         ]);
     </script>
 
@@ -364,15 +374,15 @@ int is_empty(struct list_head *head);
 
 <div class="alert alert-primary">
     <div class="d-flex gap-2">
-        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="6175088">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="7747956">
             mkdir schedular
         </code>
-        <button class="btn btn-secondary" id="copyCmdBtn_6175088" type="button"><i class="fa-regular fa-clipboard"></i></button>
+        <button class="btn btn-secondary" id="copyCmdBtn_7747956" type="button"><i class="fa-regular fa-clipboard"></i></button>
     </div>
-    <div id="copyFeedback_6175088" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+    <div id="copyFeedback_7747956" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
         Fehler beim Kopieren!
     </div>
-    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_6175088','6175088','copyFeedback_6175088']);</script>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_7747956','7747956','copyFeedback_7747956']);</script>
 </div>
 
 <p>aus, um einen Ordner namens <code
@@ -387,15 +397,15 @@ int is_empty(struct list_head *head);
 
 <div class="alert alert-primary">
     <div class="d-flex gap-2">
-        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="6171967">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="1765535">
             cd schedular
         </code>
-        <button class="btn btn-secondary" id="copyCmdBtn_6171967" type="button"><i class="fa-regular fa-clipboard"></i></button>
+        <button class="btn btn-secondary" id="copyCmdBtn_1765535" type="button"><i class="fa-regular fa-clipboard"></i></button>
     </div>
-    <div id="copyFeedback_6171967" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+    <div id="copyFeedback_1765535" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
         Fehler beim Kopieren!
     </div>
-    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_6171967','6171967','copyFeedback_6171967']);</script>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_1765535','1765535','copyFeedback_1765535']);</script>
 </div>
 
 <p>aus, um in dieses Verzeichnis zu wechseln. Der Prompt Ihres Terminals sollte
@@ -409,15 +419,15 @@ int is_empty(struct list_head *head);
 
 <div class="alert alert-primary">
     <div class="d-flex gap-2">
-        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="5812476">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="8388166">
             code schedular.c
         </code>
-        <button class="btn btn-secondary" id="copyCmdBtn_5812476" type="button"><i class="fa-regular fa-clipboard"></i></button>
+        <button class="btn btn-secondary" id="copyCmdBtn_8388166" type="button"><i class="fa-regular fa-clipboard"></i></button>
     </div>
-    <div id="copyFeedback_5812476" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+    <div id="copyFeedback_8388166" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
         Fehler beim Kopieren!
     </div>
-    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_5812476','5812476','copyFeedback_5812476']);</script>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_8388166','8388166','copyFeedback_8388166']);</script>
 </div>
 
 <p>ausführen, um eine Datei namens <code
@@ -430,13 +440,45 @@ int is_empty(struct list_head *head);
 
 <ul>
   <li>
-    Kompilieren Sie Ihr Programm im Ordner mit <code>linux_list.h</code>:
-    <div class="alert alert-primary">
-      <code class="text-dark font-weight-bold">
-        clang -Wall -Wextra -Werror schedular.c -o schedular
-      </code>
+    Kompilieren Sie Ihr Programm im Ordner mit <code>linux_list.h</code> mit:
+      
+      
+
+
+
+<div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="5218673">
+            clang -Wall -Wextra -Werror -g schedular.c -o schedular
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_5218673" type="button"><i class="fa-regular fa-clipboard"></i></button>
     </div>
+    <div id="copyFeedback_5218673" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_5218673','5218673','copyFeedback_5218673']);</script>
+</div>
     Beheben Sie alle Compilerfehler und Warnungen.
+  </li>
+  <li>
+    Zur Diagnose von Laufzeitfehlern führen Sie Ihr Programm mit valgrind aus:
+      
+      
+
+
+
+<div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="4918397">
+            valgrind --leak-check=full ./schedular
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_4918397" type="button"><i class="fa-regular fa-clipboard"></i></button>
+    </div>
+    <div id="copyFeedback_4918397" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_4918397','4918397','copyFeedback_4918397']);</script>
+</div>
   </li>
   <li>
     Initialisieren Sie in <code>main()</code> eine leere Liste mit
@@ -502,15 +544,15 @@ ID: 104 | Code aufräumen           | Priorität: 4</code></pre>
 
 <div class="alert alert-primary">
     <div class="d-flex gap-2">
-        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="7463452">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="9463432">
             check50 HSDDigitalLabor/problems/adg2026/schedular
         </code>
-        <button class="btn btn-secondary" id="copyCmdBtn_7463452" type="button"><i class="fa-regular fa-clipboard"></i></button>
+        <button class="btn btn-secondary" id="copyCmdBtn_9463432" type="button"><i class="fa-regular fa-clipboard"></i></button>
     </div>
-    <div id="copyFeedback_7463452" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+    <div id="copyFeedback_9463432" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
         Fehler beim Kopieren!
     </div>
-    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_7463452','7463452','copyFeedback_7463452']);</script>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_9463432','9463432','copyFeedback_9463432']);</script>
 </div>
 
 <p>
@@ -535,15 +577,15 @@ ID: 104 | Code aufräumen           | Priorität: 4</code></pre>
 
 <div class="alert alert-primary">
     <div class="d-flex gap-2">
-        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="7275143">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="2093864">
             submit50 HSDDigitalLabor/problems/adg2026/schedular
         </code>
-        <button class="btn btn-secondary" id="copyCmdBtn_7275143" type="button"><i class="fa-regular fa-clipboard"></i></button>
+        <button class="btn btn-secondary" id="copyCmdBtn_2093864" type="button"><i class="fa-regular fa-clipboard"></i></button>
     </div>
-    <div id="copyFeedback_7275143" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+    <div id="copyFeedback_2093864" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
         Fehler beim Kopieren!
     </div>
-    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_7275143','7275143','copyFeedback_7275143']);</script>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_2093864','2093864','copyFeedback_2093864']);</script>
 </div>
 
 <p>
@@ -574,15 +616,15 @@ ID: 104 | Code aufräumen           | Priorität: 4</code></pre>
 
 <div class="alert alert-primary">
     <div class="d-flex gap-2">
-        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="5243269">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="1671814">
             Mit submit50 abgegeben.
         </code>
-        <button class="btn btn-secondary" id="copyCmdBtn_5243269" type="button"><i class="fa-regular fa-clipboard"></i></button>
+        <button class="btn btn-secondary" id="copyCmdBtn_1671814" type="button"><i class="fa-regular fa-clipboard"></i></button>
     </div>
-    <div id="copyFeedback_5243269" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+    <div id="copyFeedback_1671814" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
         Fehler beim Kopieren!
     </div>
-    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_5243269','5243269','copyFeedback_5243269']);</script>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_1671814','1671814','copyFeedback_1671814']);</script>
 </div>
 
 <p>Schließen Sie die Eingabe durch Klick auf den Button
@@ -650,4 +692,4 @@ ID: 104 | Code aufräumen           | Priorität: 4</code></pre>
     }
 })();
 </script>
-<p class="text-muted text-right text-nowrap" style="font-size: 0.6em;">generated 2026-12-09 12:30:26</p>
+<p class="text-muted text-right text-nowrap" style="font-size: 0.6em;">generated 2026-12-11 13:06:55</p>

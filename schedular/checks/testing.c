@@ -45,18 +45,6 @@ static int tasks_match(struct list_head *head,
            head->prev == previous;
 }
 
-static void add_sample_tasks(struct list_head *head)
-{
-    size_t i;
-
-    for (i = 0; i < sizeof(sample_tasks) / sizeof(sample_tasks[0]); i++) {
-        add_task(head,
-                 sample_tasks[i].id,
-                 sample_tasks[i].name,
-                 sample_tasks[i].priority);
-    }
-}
-
 static void clear_tasks(struct list_head *head)
 {
     struct task *task;
@@ -109,7 +97,10 @@ int main(int argc, char *argv[])
     case 2: {
         LIST_HEAD(task_list);
 
-        add_sample_tasks(&task_list);
+        add_task(&task_list, 101, "Dokumentation schreiben", 3);
+        add_task(&task_list, 102, "Fehler beheben", 1);
+        add_task(&task_list, 103, "Tests durchführen", 2);
+        add_task(&task_list, 104, "Code aufräumen", 4);
         return finish_test(
             &task_list,
             is_empty(&task_list) == 0 &&
@@ -121,7 +112,10 @@ int main(int argc, char *argv[])
     case 3: {
         LIST_HEAD(task_list);
 
-        add_sample_tasks(&task_list);
+        add_task(&task_list, 101, "Dokumentation schreiben", 3);
+        add_task(&task_list, 102, "Fehler beheben", 1);
+        add_task(&task_list, 103, "Tests durchführen", 2);
+        add_task(&task_list, 104, "Code aufräumen", 4);
         print_tasks(&task_list);
         return finish_test(&task_list, 1);
     }
@@ -135,7 +129,10 @@ int main(int argc, char *argv[])
             {104, "Code aufräumen", 4},
         };
 
-        add_sample_tasks(&task_list);
+        add_task(&task_list, 101, "Dokumentation schreiben", 3);
+        add_task(&task_list, 102, "Fehler beheben", 1);
+        add_task(&task_list, 103, "Tests durchführen", 2);
+        add_task(&task_list, 104, "Code aufräumen", 4);
         prioritize_task(&task_list);
         return finish_test(
             &task_list,
@@ -186,7 +183,10 @@ int main(int argc, char *argv[])
         };
         int passed = 1;
 
-        add_sample_tasks(&task_list);
+        add_task(&task_list, 101, "Dokumentation schreiben", 3);
+        add_task(&task_list, 102, "Fehler beheben", 1);
+        add_task(&task_list, 103, "Tests durchführen", 2);
+        add_task(&task_list, 104, "Code aufräumen", 4);
         remove_task(&task_list, 101);
         passed = passed && tasks_match(
             &task_list,
