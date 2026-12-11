@@ -240,7 +240,7 @@ int main(void) {}
   </li>
   <li>
     Zur Diagnose von Laufzeitfehlern führen Sie Ihr Programm mit valgrind aus:
-      {% set command="valgrind ./stack" %}
+      {% set command="valgrind --leak-check=full ./stack" %}
       {% include "command_box_with_cp.html" %}
   </li>
   <li>
