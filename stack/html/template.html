@@ -234,12 +234,14 @@ int main(void) {}
   </li>
   <li>
     Kompilieren Sie Ihr Programm mit:
-    <div class="alert alert-primary">
-      <code class="text-dark font-weight-bold">
-        clang -Wall -Wextra -Werror stack.c -o stack
-      </code>
-    </div>
+      {% set command="clang -Wall -Wextra -Werror -g stack.c -o stack" %}
+      {% include "command_box_with_cp.html" %}
     Beheben Sie alle Compilerfehler und Warnungen.
+  </li>
+  <li>
+    Zur Diagnose von Laufzeitfehlern führen Sie Ihr Programm mit valgrind aus:
+      {% set command="valgrind ./stack" %}
+      {% include "command_box_with_cp.html" %}
   </li>
   <li>
     Testen Sie zunächst das Erstellen eines leeren Stacks.
