@@ -46,7 +46,7 @@ def compiles():
 
 def case_source(test_case: int) -> str:
 
-    DISPLAY_REPLACEMENTS = {"TEST_FAIL": "-1", "TEST_PASS": "0"}
+    DISPLAY_REPLACEMENTS = {"TEST_FAIL": "1", "TEST_PASS": "0"}
 
     src = Path(Path(TEST_FILE).name).read_text()
     pattern = (
