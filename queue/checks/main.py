@@ -72,7 +72,9 @@ def run_test_case(test_case: int):
     try:
         code = check50.run(cmd).exit()
     except check50.Failure as e:
-        raise check50.Failure(f"Test case {test_case} failed in {TEST_FILE}: {e}\n{hint}")
+        raise check50.Failure(
+            f"Test case {test_case} failed in {TEST_FILE}: {e}\n{hint}"
+        )
     if code != 0:
         raise check50.Failure(f"Test case {test_case} failed in {TEST_FILE}\n{hint}")
 
