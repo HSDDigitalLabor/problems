@@ -1,0 +1,216 @@
+{% include "header.html" %}
+
+<p>
+  Die bereitgestellte Datei <code>linux_list.h</code> macht die
+  <strong>Linux-Listen-API</strong> für gewöhnliche C-Programme nutzbar.
+  Sie verwendet eingebettete, doppelt verkettete zirkuläre Listen
+  (intrusive doubly linked lists). Über Makros und Funktionen lassen sich
+  Elemente einfügen, verschieben, durchlaufen und entfernen.
+</p>
+<p>
+  Jedes Element enthält einen
+  <code>struct list_head</code> mit Verweisen auf Vorgänger
+  (<code>prev</code>) und Nachfolger (<code>next</code>). Das letzte Element
+  verweist wieder auf den Listenkopf. Die Nutzdaten und das Listenelement
+  liegen gemeinsam in derselben Struktur. Das <code>struct list_head</code>
+  muss in die Benutzerstruktur eingebettet werden um die Listen-API nutzen zu können.
+  Für die Speicherverwaltung der Nutzdaten ist weiterhin das Programm verantwortlich.
+</p>
+
+<p>Einfaches Beispiel:</p>
+
+<div class="alert alert-dark">
+  <pre><code class="language-c">#include "linux_list.h"
+
+struct item {
+    int value;
+    struct list_head link;
+};
+
+int main(void)
+{
+    LIST_HEAD(list_of_items);
+    struct item a = {.value = 42};
+    list_add_tail(&amp;a.link, &amp;list_of_items);
+    return 0;
+}</code></pre>
+</div>
+
+<p>
+  Im Beispiel ist <code>a</code> das Datenobjekt und <code>a.link</code>
+  sein eingebettetes Listenelement. Mit <code>list_add_tail()</code> wird
+  <code>a</code> am Ende der Liste <code>list_of_items</code> eingefügt.
+  Mit <code>list_for_each_entry()</code> können anschließend alle Objekte
+  durchlaufen werden. <code>list_del()</code> entfernt nur die Verknüpfung
+  eines Elements aus der Liste. Für Task-Objekte, die mit <code>malloc()</code>
+  reserviert wurden, muss der Speicher zusätzlich mit <code>free()</code>
+  freigegeben werden.
+</p>
+
+<p>
+  <strong>Zur Vorbereitung:</strong> Lesen und kompilieren Sie
+  <code>example_linux_list.c</code>. Das Beispiel zeigt die wichtigsten
+  Operationen im Zusammenhang und dient als Einstieg für die folgende
+  Aufgabe.
+</p>
+
+<p>
+  Laden Sie die benötigte Headerdatei <code>linux_list.h</code> mit dem folgenden Befehl in Ihr aktuelles Verzeichnis:
+</p>
+
+{% set command="wget https://raw.githubusercontent.com/hsddigitallabor/problems/adg2026/schedular/html/linux_list.h" %}
+{% include "command_box_with_cp.html" %}
+
+
+{% include "code_box_example_with_cp.html" %}
+
+<p>
+  Sie können das Beispiel im Ordner mit <code>linux_list.h</code> kompilieren:
+  <div class="alert alert-primary">
+    <code class="text-dark font-weight-bold">
+      clang -Wall -Wextra -Werror {{ code_example }} -o example
+    </code>
+  </div>
+  und mit dem Befehl: <code>./example</code> ausführen
+</p>
+
+<h2 id="aufgabe">Aufgabe</h2>
+
+<p>
+  Implementieren Sie in Ihrer Datei <code>{{ filename }}</code> die
+  Verwaltung einer Taskliste. Jede Task enthält eine eindeutige
+  ID, eine Bezeichnung, eine Priorität und das eingebettete Listenelement.
+  Verwenden Sie den unten bereitgestellten Template-Code als Startpunkt:
+</p>
+
+{% include "code_box_template_with_cp.html" %}
+
+<h4>Implementieren Sie die folgenden Funktionen:</h4>
+
+<ul>
+  <li>
+    <code>add_task(head, id, name, priority)</code> – Reserviert Speicher
+    für eine Task, speichert die übergebenen Werte und fügt sie mit
+    <code>list_add_tail()</code> am Ende der Liste ein.
+  </li>
+  <li>
+    <code>print_tasks(head)</code> – Durchläuft die Liste mit
+    <code>list_for_each_entry()</code> und gibt ID, Bezeichnung und
+    Priorität jeder Task aus.
+  </li>
+  <li>
+    <code>prioritize_task(head)</code> – Sucht die Task mit der
+    höchsten Priorität (dem kleinsten Zahlenwert) und verschiebt sie mit
+    <code>list_move()</code> an den Anfang. Bei Gleichstand zählt die
+    zuerst gefundene Task. Eine leere Liste bleibt unverändert.
+  </li>
+  <li>
+    <code>remove_task(head, id)</code> – Sucht die Task anhand ihrer
+    ID, entfernt sie mit <code>list_del()</code> und gibt ihren
+    dynamisch reservierten Speicher frei. Verwenden Sie
+    <code>list_for_each_entry_safe()</code>.
+  </li>
+  <li>
+    <code>is_empty(head)</code> – Prüft mit <code>list_empty()</code>,
+    ob die Liste leer ist. Gibt einen Wert ungleich null zurück, wenn
+    sie leer ist, sonst <code>0</code>.
+  </li>
+</ul>
+
+<h4>Zu verwendende Listenoperationen</h4>
+
+<ul>
+  <li><code>LIST_HEAD(task_list)</code> zum Initialisieren der leeren Liste</li>
+  <li><code>list_add_tail()</code> zum Hinzufügen einer Task</li>
+  <li><code>list_for_each_entry()</code> zum Durchlaufen und Ausgeben</li>
+  <li><code>list_move()</code> zum Verschieben der höchstpriorisierten Task</li>
+  <li><code>list_for_each_entry_safe()</code> zum sicheren Löschen beim Durchlaufen</li>
+  <li><code>list_del()</code> zum Entfernen eines Listenelements</li>
+  <li><code>list_empty()</code> zum Prüfen, ob die Liste leer ist</li>
+</ul>
+
+<h4>Speicherverwaltung und Rahmenbedingungen</h4>
+
+<ul>
+  <li>Reservieren Sie jede Task dynamisch mit <code>malloc()</code>.</li>
+  <li>Prüfen Sie, ob jede Speicherreservierung erfolgreich war.</li>
+  <li>Geben Sie gelöschte Tasks mit <code>free()</code> wieder frei.</li>
+  <li>Vermeiden Sie Speicherlecks und verwenden Sie keine eigene Listenimplementierung.</li>
+  <li>Verwenden Sie eindeutige Task-IDs, Prioritäten von 1 (hoch) bis 5 (niedrig) und Bezeichnungen, die in <code>name[50]</code> passen.</li>
+</ul>
+
+{% include "before_you_begin.html" %}
+
+{% include "how_to_test_head.html" %}
+
+<ul>
+  <li>
+    Kompilieren Sie Ihr Programm im Ordner mit <code>linux_list.h</code> mit:
+      {% set command="clang -Wall -Wextra -Werror -g schedular.c -o schedular" %}
+      {% include "command_box_with_cp.html" %}
+    Beheben Sie alle Compilerfehler und Warnungen.
+  </li>
+  <li>
+    Zur Diagnose von Laufzeitfehlern führen Sie Ihr Programm mit valgrind aus:
+      {% set command="valgrind --leak-check=full ./schedular" %}
+      {% include "command_box_with_cp.html" %}
+  </li>
+  <li>
+    Initialisieren Sie in <code>main()</code> eine leere Liste mit
+    <code>LIST_HEAD(task_list)</code> und prüfen Sie
+    <code>is_empty(&amp;task_list)</code>.
+  </li>
+  <li>
+    Fügen Sie diese Tasks hinzu und geben Sie anschließend die Liste aus:
+    <ul>
+      <li>ID 101, „Dokumentation schreiben“, Priorität 3</li>
+      <li>ID 102, „Fehler beheben“, Priorität 1</li>
+      <li>ID 103, „Tests durchführen“, Priorität 2</li>
+      <li>ID 104, „Code aufräumen“, Priorität 4</li>
+    </ul>
+  </li>
+  <li>
+    Rufen Sie <code>prioritize_task()</code> auf. Task 102 muss danach
+    am Anfang der Liste stehen; die Reihenfolge der übrigen Tasks bleibt
+    erhalten.
+  </li>
+  <li>
+    Löschen Sie Task 103 mit <code>remove_task()</code> und prüfen Sie,
+    dass sie nicht mehr ausgegeben wird.
+  </li>
+  <li>
+    Löschen Sie abschließend alle verbleibenden Tasks mit sicherem
+    Durchlaufen, <code>list_del()</code> und <code>free()</code>. Prüfen
+    Sie danach, dass <code>is_empty(&amp;task_list)</code> einen Wert
+    ungleich null zurückgibt.
+  </li>
+</ul>
+
+<p>
+  <summary>Erwartete Reihenfolge nach der Priorisierung</summary>
+  <div class="alert alert-dark">
+    <pre><code>
+ID: 102 | Fehler beheben           | Priorität: 1
+ID: 101 | Dokumentation schreiben  | Priorität: 3
+ID: 103 | Tests durchführen        | Priorität: 2
+ID: 104 | Code aufräumen           | Priorität: 4</code></pre>
+  </div>
+</p>
+
+<!-- <h4>Zusatzaufgabe (optional)</h4>
+
+<p>
+  Erweitern Sie das Programm um eine Funktion, die alle Tasks nach
+  Priorität sortiert. Geben Sie sie anschließend in aufsteigender
+  Reihenfolge der Prioritätswerte aus. Verwenden Sie weiterhin ausschließlich
+  die Listenoperationen aus <code>linux_list.h</code>; kopieren Sie keine
+  Datenstrukturen.
+</p> -->
+
+{% include "how_to_test_auto.html" %}
+
+{% include "how_to_submit.html" %}
+
+{% include "how_to_mark_in_moodle.html" %}
+
+{% include "footer.html" %}
