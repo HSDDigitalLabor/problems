@@ -11,7 +11,7 @@ import check50
 import check50.c
 
 FILE_NAME = "stack.c"
-TEST_FILE = "testing.c"
+TEST_FILE = "checks/testing.c"
 
 COMBINED_FILE_NAME = "stackTest.c"
 COMPILED_PGRM = "./stackTest"
@@ -34,7 +34,7 @@ def compiles():
         r"int\s+main\s*\(", "int distro_main(", Path(FILE_NAME).read_text()
     )
 
-    testing = Path(TEST_FILE).read_text()
+    testing = Path(Path(TEST_FILE).name).read_text()
 
     with Path(COMBINED_FILE_NAME).open("w") as f:
         f.write(student_solution)
