@@ -1,0 +1,590 @@
+<h1 id="jpeg">Grundlagen der Bildkompression (JPEG) mit zweidimensionaler DCT und Quantisierung in Python</h1>
+
+<p>
+  In diesem Versuch werden die <strong>Grundlagen der Bildkompression (JPEG)</strong> anhand der
+  <strong>zweidimensionalen Diskreten Kosinustransformation (2D-DCT)</strong> und der anschließenden
+  <strong>Quantisierung</strong> behandelt. Dabei wird ein Bild in <code>8x8</code>-Pixelblöcke
+  zerlegt, in den Frequenzbereich transformiert und durch gezieltes Runden der hochfrequenten
+  Anteile verlustbehaftet komprimiert.
+</p>
+
+<p>
+  Während die DCT selbst verlustfrei und umkehrbar ist, findet die eigentliche Datenreduktion in der
+  Quantisierungsstufe statt. Da das menschliche Auge weniger empfindlich auf feine Helligkeitsunterschiede
+  bei hohen Ortsfrequenzen reagiert, werden diese Koeffizienten gröber quantisiert und häufig auf
+  <code>0</code> gesetzt.
+</p>
+
+<p>
+  Ziel des Versuchs ist die Implementierung der zentralen JPEG-Verarbeitungsschritte in Python anhand
+  der vorgegebenen Bilddatei <code>Red_Apple_512px_sw.bmp</code> (als Graustufenbild). Anschließend soll
+  der Einfluss verschiedener Qualitätsfaktoren auf die Bildqualität sowie auf die Anzahl der
+  Koeffizienten ungleich Null untersucht werden.
+</p>
+
+<div class="alert alert-dark">
+  <p class="mb-0">
+    <strong>Hinweis:</strong> Vor der 2D-DCT wird für jeden <code>8x8</code>-Block ein sogenanntes
+    <strong>Level-Shifting</strong> durchgeführt, indem der Wert <code>128</code> von jedem Pixel
+    subtrahiert wird (Wertebereich <code>[-128, 127]</code>). Nach der inversen DCT wird
+    <code>128</code> wieder addiert und auf <code>[0, 255]</code> begrenzt. Diese Schritte sowie das
+    Aufteilen und Zusammenfügen der Blöcke sind im Codegerüst bereits vorgegeben.
+  </p>
+</div>
+
+<h3>1. Zweidimensionale DCT (<code>apply_dct</code>)</h3>
+
+<p>
+  Jeder <code>8x8</code>-Block im Ortsbereich wird mithilfe der zweidimensionalen Diskreten
+  Kosinustransformation vom <strong>Typ II</strong> in den Frequenzbereich überführt. Der
+  Koeffizient links oben (<code>[0, 0]</code>) entspricht dem Gleichanteil (DC-Anteil), während die
+  übrigen 63 Werte die Wechselanteile (AC-Anteile) mit nach rechts und unten zunehmender Frequenz
+  darstellen.
+</p>
+
+<div class="alert alert-dark">
+  <p><strong>Verarbeitungsschritt (2D-DCT):</strong></p>
+  <ul>
+    <li>Eingabe: Ein <code>8x8</code>-Block (<code>numpy.ndarray</code>) mit zentrierten Pixelwerten.</li>
+    <li>Anwendung der 2D-DCT (Typ II) mit <code>scipy.fft</code>, analog zur in der Vorlesung
+      erklärten Anwendung von <code>scipy</code> für die DFT.</li>
+    <li>Ausgabe: Der transformierte <code>8x8</code>-Block mit den DCT-Koeffizienten.</li>
+  </ul>
+</div>
+
+<h3>2. Quantisierung (<code>quantize</code>)</h3>
+
+<p>
+  In der Quantisierungsstufe werden die DCT-Koeffizienten elementweise durch eine vorgegebene
+  <strong>Quantisierungstabelle</strong> (<code>q_table</code>) dividiert und anschließend auf die
+  nächstgelegene Ganzzahl gerundet. Höhere Werte in der Quantisierungstabelle führen zu einer
+  stärkeren Kompression und damit zu mehr Nullen im quantisierten Block.
+</p>
+
+<div class="alert alert-dark">
+  <p><strong>Verarbeitungsschritt (Quantisierung):</strong></p>
+  <ul>
+    <li>Eingabe: Der transformierte <code>8x8</code>-Block (<code>dct_block</code>) sowie die
+      skalierte Quantisierungstabelle (<code>q_table</code>).</li>
+    <li>Berechnung (wie in der Vorlesung besprochen):
+      <br>
+      <code>q_block = np.round(dct_block / q_table)</code>
+    </li>
+    <li>Ausgabe: Der quantisierte <code>8x8</code>-Block.</li>
+  </ul>
+</div>
+
+<h3>3. Inverse 2D-DCT (<code>apply_idct</code>)</h3>
+
+<p>
+  Zur Rekonstruktion des Bildes werden die quantisierten Blöcke zunächst dequantisiert
+  (elementweise Multiplikation mit <code>q_table</code>, bereits in <code>main()</code> vorgegeben)
+  und anschließend über die <strong>inverse 2D-DCT vom Typ II</strong> wieder in den Ortsbereich
+  zurücktransformiert.
+</p>
+
+<div class="alert alert-dark">
+  <p><strong>Verarbeitungsschritt (Inverse 2D-DCT):</strong></p>
+  <ul>
+    <li>Eingabe: Der dequantisierte <code>8x8</code>-Block (<code>dct_block</code>).</li>
+    <li>Anwendung der inversen 2D-DCT (Typ II) mit <code>scipy.fft</code>, analog zur in der Vorlesung
+      erklärten Anwendung von <code>scipy</code> für die DFT.</li>
+    <li>Ausgabe: Der rekonstruierte <code>8x8</code>-Block im Ortsbereich.</li>
+  </ul>
+</div>
+
+Beachten Sie, dass Sie das <code class="text-danger border border-dark">scipy</code> Modul im Codespace installieren müssen, bevor Sie das Python-Skript ausführen können.
+Sie können das Modul mit folgendem Befehl installieren:
+<div class="alert alert-primary"><code class="text-dark font-weight-bold">pip install scipy</code></div>
+
+<!-- <p></p>
+<h2 id="demo">Demo</h2>
+<p>
+  <script async="" data-autoplay="1" data-cols="80" data-loop="1" data-rows="12"
+  id="asciicast-"
+  src="https://asciinema.org/a/.js">
+  </script>
+</p> -->
+
+<h2 id="before-you-begin">Bevor Sie beginnen</h2>
+<p>Melden Sie sich bei <a href="https://cs50.dev/" target="_blank">cs50.dev</a> an, klicken Sie
+  auf Ihr Terminal und führen Sie <code
+  class="text-danger border border-dark">cd</code> ohne Parameter aus. Sie
+  sollten feststellen, dass der Prompt Ihres Terminals wie unten aussieht:</p>
+<div class="alert alert-primary"><code
+  class="text-dark font-weight-bold">$</code></div>
+<p>Als nächstes führen Sie</p>
+
+
+
+
+
+
+    <div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="3787188">
+            mkdir jpeg
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_3787188" type="button"><i class="fa-regular fa-clipboard"></i></button>
+    </div>
+    <div id="copyFeedback_3787188" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_3787188','3787188','copyFeedback_3787188']);</script>
+</div>
+
+<p>aus, um einen Ordner namens <code
+  class="text-danger border border-dark">jpeg</code> in Ihrem Codespace
+  zu erstellen.</p>
+<p>Führen Sie anschließend</p>
+
+
+
+
+
+
+    <div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="8455508">
+            cd jpeg
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_8455508" type="button"><i class="fa-regular fa-clipboard"></i></button>
+    </div>
+    <div id="copyFeedback_8455508" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_8455508','8455508','copyFeedback_8455508']);</script>
+</div>
+
+<p>aus, um in dieses Verzeichnis zu wechseln. Der Prompt Ihres Terminals sollte
+  nun <code class="text-danger border border-dark">jpeg/$</code> anzeigen.
+  Jetzt können Sie</p>
+
+
+
+
+
+
+    <div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="2210569">
+            code jpeg.py
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_2210569" type="button"><i class="fa-regular fa-clipboard"></i></button>
+    </div>
+    <div id="copyFeedback_2210569" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_2210569','2210569','copyFeedback_2210569']);</script>
+</div>
+
+<p>ausführen, um eine Datei namens <code
+  class="text-danger">jpeg.py</code> zu erstellen, in der Sie Ihr
+  Programm schreiben.
+</p>
+
+<h2 id="aufgabe">Aufgabe</h2>
+
+<p>
+  Laden Sie zunächst die Bilddatei <code>Red_Apple_512px_sw.bmp</code> in Ihren Codespace in den Aufgabenordner <code class="text-danger">jpeg</code> herunter:
+</p>
+
+<div class="alert alert-dark">
+  <pre><code>wget https://raw.githubusercontent.com/hsddigitallabor/problems/diginfo2026/jpeg/checks/Red_Apple_512px_sw.bmp</code></pre>
+</div>
+
+<p>
+  Kopieren Sie den folgenden Startcode in Ihre Datei
+  <code class="text-danger">jpeg.py</code>
+  und vervollständigen Sie die markierten Stellen.
+</p>
+
+
+
+
+
+<div class="border rounded my-3 overflow-hidden bg-secondary">
+
+    <div class="d-flex justify-content-between align-items-center px-3 py-2 bg-secondary border-bottom">
+        <span class="text-dark">
+            <i class="fa-regular fa-file-code"></i>
+            jpeg.py
+        </span>
+
+        <button
+            class="btn btn-dark btn-sm"
+            id="copyCodeBtn_2626015"
+            type="button"
+            title="Python-Code kopieren">
+            <i class="fa-regular fa-clipboard"></i>
+        </button>
+    </div>
+
+    <pre class="m-0 p-3 bg-secondary"
+         style="overflow-x: auto;"><code id="2626015" class="language-python">import matplotlib
+matplotlib.use(&#34;Agg&#34;)
+import matplotlib.pyplot as plt
+import numpy as np
+import scipy.fft
+from PIL import Image
+
+# Standard JPEG-Quantisierungstabelle für Helligkeit (Luminanz)
+JPEG_QUANT_TABLE = np.array([
+    [16, 11, 10, 16, 24, 40, 51, 61],
+    [12, 12, 14, 19, 26, 58, 60, 55],
+    [14, 13, 16, 24, 40, 57, 69, 56],
+    [14, 17, 22, 29, 51, 87, 80, 62],
+    [18, 22, 37, 56, 68, 109, 103, 77],
+    [24, 35, 55, 64, 81, 104, 113, 92],
+    [49, 64, 78, 87, 103, 121, 120, 101],
+    [72, 92, 95, 98, 112, 100, 103, 99],
+], dtype=np.float32)
+
+
+def load_grayscale_image(filepath):
+    &#34;&#34;&#34;Lädt ein Bild als S/W-Bild (Graustufen) und gibt es als float32-Array zurück.&#34;&#34;&#34;
+    img = Image.open(filepath).convert(&#34;L&#34;)
+    return np.array(img, dtype=np.float32)
+
+
+def split_into_blocks(image):
+    &#34;&#34;&#34;Teilt das Bild in 8x8-Blöcke auf und führt das Level-Shifting (-128) durch.&#34;&#34;&#34;
+    h, w = image.shape
+    assert h % 8 == 0 and w % 8 == 0, &#34;Bilddimensionen müssen durch 8 teilbar sein!&#34;
+
+    blocks = []
+    for i in range(0, h, 8):
+        for j in range(0, w, 8):
+            block = image[i : i + 8, j : j + 8] - 128.0
+            blocks.append(block)
+
+    return np.array(blocks), image.shape
+
+
+def merge_blocks(blocks, original_shape):
+    &#34;&#34;&#34;Fügt 8x8-Blöcke wieder zu einem Bild zusammen (inkl. +128 und Clipping).&#34;&#34;&#34;
+    h, w = original_shape
+    reconstructed = np.zeros((h, w), dtype=np.float32)
+
+    idx = 0
+    for i in range(0, h, 8):
+        for j in range(0, w, 8):
+            reconstructed[i : i + 8, j : j + 8] = blocks[idx] + 128.0
+            idx += 1
+
+    return np.clip(reconstructed, 0, 255)
+
+
+# =====================================================================
+# Vorbereitungsaufgabe Praktikum (Grundlagen der Bildkompression)
+# =====================================================================
+
+def apply_dct(block):
+    &#34;&#34;&#34;2D-DCT Typ II auf einen 8x8-Block (block) anwenden&#34;&#34;&#34;
+    # TODO: 2D-DCT des Typs II mit scipy wie in der Vorlesung beschrieben anwenden und als &#34;return&#34;-Wert zurückgeben
+    return
+
+
+
+def quantize(dct_block, q_table):
+    &#34;&#34;&#34;Quantisierung die DCT-Koeffizienten (dct_block) mithilfe der Quantisierungstabelle (q_table)&#34;&#34;&#34;
+    # TODO: dct_block elementweise durch q_table teilen, mit np.round runden und als &#34;return&#34;-Wert zurückgeben
+    return
+
+
+
+def apply_idct(dct_block):
+    &#34;&#34;&#34;Inverse des Typs II auf einen 8x8-Block (dct_block) anwenden&#34;&#34;&#34;
+    # TODO: Inverse 2D-DCT des Typs II mit scipy wie in der Vorlesung beschrieben anwenden und als &#34;return&#34;-Wert zurückgeben
+    return
+
+
+# ===========================================================================================
+# main() gegeben, quality_factor ändern, Ausgabe als &#34;ergebnis.png&#34; Bilddatei im Arbeitsverz.
+# ===========================================================================================
+
+def main():
+    # 1. S/W-Bild laden
+    original = load_grayscale_image(&#34;Red_Apple_512px_sw.bmp&#34;)
+
+    # 2. In 8x8-Blöcke zerlegen
+    blocks, shape = split_into_blocks(original)
+
+    # Quantisierungstabelle skalieren (höher = stärkere Kompression)
+    quality_factor = 1  # Zum Testen z. B. 1, 10, 25, 50, 100, 150, 300, 500
+    q_table = JPEG_QUANT_TABLE * quality_factor
+
+    # 3. Verarbeitung: DCT -&gt; Quantisierung -&gt; Dequantisierung -&gt; IDCT
+    reconstructed_blocks = []
+    zero_count = 0
+    total_coeffs = blocks.size
+
+    for block in blocks:
+        dct_block = apply_dct(block)
+        q_block = quantize(dct_block, q_table)
+
+        # Anzahl der Elemente == 0 in diesem Block zählen
+        zero_count += int(np.sum(q_block == 0))
+
+        # Dequantisierung (vorgegeben)
+        dequant_block = q_block * q_table
+
+        spatial_block = apply_idct(dequant_block)
+        reconstructed_blocks.append(spatial_block)
+
+    # Kompressionsergebnis in der Konsole ausgeben
+    zero_percent = (zero_count / total_coeffs) * 100
+    print(f&#34;Quality-Faktor: {quality_factor}&#34;)
+    print(f&#34;Koeffizienten gleich 0: {zero_count} von {total_coeffs} ({zero_percent:.2f} %)&#34;)
+
+    # 4. Bild wieder zusammensetzen
+    reconstructed = merge_blocks(reconstructed_blocks, shape)
+
+    # 5. Ergebnis anzeigen
+    plt.figure(figsize=(10, 5))
+    plt.subplot(1, 2, 1)
+    plt.imshow(original, cmap=&#34;gray&#34;, vmin=0, vmax=255)
+    plt.title(&#34;Original (S/W)&#34;)
+    plt.axis(&#34;off&#34;)
+
+    plt.subplot(1, 2, 2)
+    plt.imshow(reconstructed, cmap=&#34;gray&#34;, vmin=0, vmax=255)
+    plt.title(f&#34;Rekonstruiert (Q.-Faktor={quality_factor}, Anteil Nullen={zero_percent:.1f} %)&#34;)
+    plt.axis(&#34;off&#34;)
+
+    plt.tight_layout()
+    plt.savefig(&#34;ergebnis.png&#34;, dpi=150)
+    plt.close()
+
+
+if __name__ == &#34;__main__&#34;:
+    main()</code></pre>
+
+    <div id="copyCodeFeedback_2626015"
+         class="alert alert-danger m-2 d-none"
+         role="alert">
+        Fehler beim Kopieren!
+    </div>
+
+    <script>
+        (window._cpQueue = window._cpQueue || []).push([
+            'copyCodeBtn_2626015',
+            '2626015',
+            'copyCodeFeedback_2626015'
+        ]);
+    </script>
+
+</div>
+
+<p>
+  Implementieren Sie die drei Funktionen <code>apply_dct</code>, <code>quantize</code> und
+  <code>apply_idct</code> in Ihrer Datei <code>jpeg.py</code> wie in der Vorlesung beschrieben.
+  Orientieren Sie sich bei der Verwendung von <code>scipy.fft</code> an den Beispielen aus der
+  Vorlesung, in der die Anwendung von <code>scipy</code> für die DFT erklärt wurde. Die
+  Standard-Luminanz-Quantisierungstabelle <code>JPEG_QUANT_TABLE</code> sowie die Hilfsfunktionen
+  zum Laden, Zerlegen und Zusammenfügen des Bildes sind im Codegerüst bereits vorgegeben:
+</p>
+
+<div class="alert alert-dark">
+  <pre><code>def apply_dct(block):
+    """2D-DCT Typ II auf einen 8x8-Block (block) anwenden (wie in der Vorlesung beschrieben)."""
+
+
+def quantize(dct_block, q_table):
+    """Quantisiert die DCT-Koeffizienten (dct_block) mithilfe der Quantisierungstabelle (q_table)."""
+
+
+def apply_idct(dct_block):
+    """Inverse 2D-DCT des Typs II auf einen 8x8-Block (dct_block) anwenden (wie in der Vorlesung beschrieben)."""</code></pre>
+</div>
+
+<p>
+  Beachten Sie dabei folgende Anforderungen:
+</p>
+<ul>
+  <li>Alle drei Funktionen geben jeweils ein <code>8x8</code>-Array (<code>numpy.ndarray</code>)
+    zurück.</li>
+  <li><code>apply_dct</code> und <code>apply_idct</code> müssen zueinander invers sein (verwenden Sie
+    dieselbe Normalisierung mit <code>norm="..."</code>).</li>
+  <li><code>quantize</code> teilt <code>dct_block</code> elementweise durch <code>q_table</code> und
+    rundet das Ergebnis mit <code>np.round</code>.</li>
+  <li>Schauen Sie bei Bedarf noch einmal in die Vorlesungsunterlagen zur Anwendung von
+      <code>scipy</code> für die DFT.</li>
+</ul>
+
+<h2 id="how-to-test">So testen Sie Ihr Programm</h2>
+<p>So können Sie Ihr Programm manuell testen:</p>
+
+<p>
+  Testen Sie Ihr Programm mit <code>python jpeg.py</code> für <strong>8 verschiedene Qualitätsfaktoren</strong>
+  (<code>quality_factor</code> in <code>main()</code>, z.&nbsp;B. <code>1</code>, <code>10</code>,
+  <code>25</code>, <code>50</code>, <code>100</code>, <code>150</code>, <code>300</code>,
+  <code>500</code>).<br>
+  <strong>Aufgabe: Notieren Sie für jeden der 8 Faktoren die jeweilige Anzahl der Koeffizienten ungleich Null
+  sowie den zugehörigen prozentualen Anteil.</strong><br>
+  <strong>Wie verändern sich diese Werte und die sichtbare Bildqualität bei steigendem
+  Qualitätsfaktor? Welche typischen Artefakte treten auf?</strong><br><br>
+  <strong>Hinweis:</strong> Stellen Sie zur Überprüfung mit check50 und submit50 wieder einen <code>quality_factor = 1</code> ein.
+</p>
+
+<p>Sie können das folgende Kommando ausführen, um Ihren Code mit <code
+  class="text-danger">check50</code> zu überprüfen, einem Programm, das bei
+  der Abgabe verwendet wird um Ihren Code zu testen. Testen Sie Ihr Programm
+  aber auch selbst!</p>
+
+
+
+
+
+
+    <div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="7363679">
+            check50 HSDDigitalLabor/problems/diginfo2026/jpeg
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_7363679" type="button"><i class="fa-regular fa-clipboard"></i></button>
+    </div>
+    <div id="copyFeedback_7363679" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_7363679','7363679','copyFeedback_7363679']);</script>
+</div>
+
+<p>
+  Grüne Smileys <span style="font-family: monospace; color: green;">:) </span>
+  bedeuten, dass Ihr Programm einen Test bestanden hat! Rote
+  traurige Smileys <span style="font-family: monospace; color: red;">:( </span>
+  zeigen an, dass Ihr Programm etwas Unerwartetes ausgegeben
+  hat. Besuchen Sie die URL, die <code class="text-danger">check50</code>
+  ausgibt, um zu sehen, welche Eingabe <code class="text-danger">check50</code>
+  an Ihr Programm übergeben hat, welche Ausgabe erwartet wurde und welche
+  Ausgabe Ihr Programm tatsächlich geliefert hat.
+</p>
+
+<h2 id="how-to-submit">Abgabe</h2>
+<p>Führen Sie im Terminal den folgenden Befehl aus, um Ihre Arbeit einzureichen.
+</p>
+
+
+
+
+
+
+    <div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="1423297">
+            submit50 HSDDigitalLabor/problems/diginfo2026/jpeg
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_1423297" type="button"><i class="fa-regular fa-clipboard"></i></button>
+    </div>
+    <div id="copyFeedback_1423297" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_1423297','1423297','copyFeedback_1423297']);</script>
+</div>
+
+<p>
+  Bestätigen Sie die Abfrage "course's policy on academic honesty" durch Eingabe von <code>yes</code>, um die Abgabe erfolgreich abzuschließen.
+</p>
+<p></p>
+  Führen Sie den <strong>submit50</strong>-Befehl vor dem Fälligkeitsdatum aus. Sie können Ihre Lösung
+  nach dem ersten Einsenden noch ändern und erneut einreichen. Bewertet wird
+  die zuletzt eingereichte Version vor dem Fälligkeitsdatum. Nach Ablauf der
+  Frist können Sie technisch zwar noch Abgaben tätigen, Ihre Lösung wird jedoch
+  nicht mehr gewertet. Das Ergebnis kann ausschließlich mit obigem Befehl abgegeben
+  werden, eine Abgabe in Moodle ist nicht möglich.
+</p>
+
+<h2 id="how-to-mark">Markierung der Aufgabe als erledigt</h2>
+<p>Nach dem Einreichen der Lösung mit <code class="text-danger">submit50</code>,
+  nehmen Sie eine Pseudolösung in Moodle vor, indem Sie auf den Button
+  <button type="submit" class="btn btn-primary" id="sample_solution" disabled>
+    Aufgabenlösung hinzufügen</button>
+  weiter unten auf dieser Seite betätigen und in das sich öffnende Feld unter
+  "Texteingabe online" den folgenden Text ein:
+</p>
+
+
+
+
+
+
+    <div class="alert alert-primary">
+    <div class="d-flex gap-2">
+        <code class="text-dark font-weight-bold flex-grow-1 d-flex align-items-center" id="2435289">
+            Mit submit50 abgegeben.
+        </code>
+        <button class="btn btn-secondary" id="copyCmdBtn_2435289" type="button"><i class="fa-regular fa-clipboard"></i></button>
+    </div>
+    <div id="copyFeedback_2435289" class="alert alert-danger mt-2 mb-0 d-none" role="alert">
+        Fehler beim Kopieren!
+    </div>
+    <script>(window._cpQueue=window._cpQueue||[]).push(['copyCmdBtn_2435289','2435289','copyFeedback_2435289']);</script>
+</div>
+
+<p>Schließen Sie die Eingabe durch Klick auf den Button
+  <button type="submit" class="btn btn-primary" id="sample_save" disabled>
+    Änderungen speichern</button> unterhalb des Textfeldes ab.
+</p>
+<p>
+  Zur besseren Übersicht markieren Sie das Problem jpeg.py in Moodle als erledigt,
+  indem Sie ganz oben auf dieser Seite den Button
+</p>
+<p>
+  <button class="btn btn-outline-secondary btn-sm text-nowrap" title="Problem: jpeg.py  als erledigt kennzeichnen"
+    aria-label="Problem: jpeg.py  als erledigt kennzeichnen" disabled>
+    Als erledigt kennzeichnen
+  </button>
+  klicken. Daraufhin erscheint der Button
+  <button class="btn btn-success btn-sm text-nowrap"
+    title="Problem: jpeg.py ist als erledigt gekennzeichnet. Zum Rückgängigmachen klicken."
+    aria-label="Problem: jpeg.py ist als erledigt gekennzeichnet. Zum Rückgängigmachen klicken." disabled>
+    <i class="fa fa-check" aria-hidden="true"></i> Erledigt
+  </button>
+</p>
+
+<script>
+(function () {
+    var q = window._cpQueue || [];
+    delete window._cpQueue;
+
+    function showError(feedbackId) {
+        var el = document.getElementById(feedbackId);
+        if (!el) return;
+        el.classList.remove('d-none');
+        setTimeout(function () { el.classList.add('d-none'); }, 2500);
+    }
+
+    function copyText(buttonId, codeId, feedbackId) {
+        var btn = document.getElementById(buttonId);
+        var codeEl = document.getElementById(codeId);
+        if (!btn || !codeEl) return;
+        var text = codeEl.textContent.trim();
+        btn.disabled = true;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(function () { showError(feedbackId); });
+            setTimeout(function () { btn.disabled = false; }, 500);
+            return;
+        }
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) { showError(feedbackId); }
+        document.body.removeChild(ta);
+        setTimeout(function () { btn.disabled = false; }, 1000);
+    }
+
+    for (var i = 0; i < q.length; i++) {
+        (function (btnId, codeId, fbId) {
+            var btn = document.getElementById(btnId);
+            if (!btn) return;
+            btn.addEventListener('click', function () { copyText(btnId, codeId, fbId); });
+        })(q[i][0], q[i][1], q[i][2]);
+    }
+})();
+</script>
+<p class="text-muted text-right text-nowrap" style="font-size: 0.6em;">generated 2026-12-16 22:28:18</p>

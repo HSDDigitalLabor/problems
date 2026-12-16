@@ -1,0 +1,177 @@
+{% include "header.html" %}
+
+<p>
+  In diesem Versuch werden die <strong>Grundlagen der Bildkompression (JPEG)</strong> anhand der
+  <strong>zweidimensionalen Diskreten Kosinustransformation (2D-DCT)</strong> und der anschließenden
+  <strong>Quantisierung</strong> behandelt. Dabei wird ein Bild in <code>8x8</code>-Pixelblöcke
+  zerlegt, in den Frequenzbereich transformiert und durch gezieltes Runden der hochfrequenten
+  Anteile verlustbehaftet komprimiert.
+</p>
+
+<p>
+  Während die DCT selbst verlustfrei und umkehrbar ist, findet die eigentliche Datenreduktion in der
+  Quantisierungsstufe statt. Da das menschliche Auge weniger empfindlich auf feine Helligkeitsunterschiede
+  bei hohen Ortsfrequenzen reagiert, werden diese Koeffizienten gröber quantisiert und häufig auf
+  <code>0</code> gesetzt.
+</p>
+
+<p>
+  Ziel des Versuchs ist die Implementierung der zentralen JPEG-Verarbeitungsschritte in Python anhand
+  der vorgegebenen Bilddatei <code>Red_Apple_512px_sw.bmp</code> (als Graustufenbild). Anschließend soll
+  der Einfluss verschiedener Qualitätsfaktoren auf die Bildqualität sowie auf die Anzahl der
+  Koeffizienten ungleich Null untersucht werden.
+</p>
+
+<div class="alert alert-dark">
+  <p class="mb-0">
+    <strong>Hinweis:</strong> Vor der 2D-DCT wird für jeden <code>8x8</code>-Block ein sogenanntes
+    <strong>Level-Shifting</strong> durchgeführt, indem der Wert <code>128</code> von jedem Pixel
+    subtrahiert wird (Wertebereich <code>[-128, 127]</code>). Nach der inversen DCT wird
+    <code>128</code> wieder addiert und auf <code>[0, 255]</code> begrenzt. Diese Schritte sowie das
+    Aufteilen und Zusammenfügen der Blöcke sind im Codegerüst bereits vorgegeben.
+  </p>
+</div>
+
+<h3>1. Zweidimensionale DCT (<code>apply_dct</code>)</h3>
+
+<p>
+  Jeder <code>8x8</code>-Block im Ortsbereich wird mithilfe der zweidimensionalen Diskreten
+  Kosinustransformation vom <strong>Typ II</strong> in den Frequenzbereich überführt. Der
+  Koeffizient links oben (<code>[0, 0]</code>) entspricht dem Gleichanteil (DC-Anteil), während die
+  übrigen 63 Werte die Wechselanteile (AC-Anteile) mit nach rechts und unten zunehmender Frequenz
+  darstellen.
+</p>
+
+<div class="alert alert-dark">
+  <p><strong>Verarbeitungsschritt (2D-DCT):</strong></p>
+  <ul>
+    <li>Eingabe: Ein <code>8x8</code>-Block (<code>numpy.ndarray</code>) mit zentrierten Pixelwerten.</li>
+    <li>Anwendung der 2D-DCT (Typ II) mit <code>scipy.fft</code>, analog zur in der Vorlesung
+      erklärten Anwendung von <code>scipy</code> für die DFT.</li>
+    <li>Ausgabe: Der transformierte <code>8x8</code>-Block mit den DCT-Koeffizienten.</li>
+  </ul>
+</div>
+
+<h3>2. Quantisierung (<code>quantize</code>)</h3>
+
+<p>
+  In der Quantisierungsstufe werden die DCT-Koeffizienten elementweise durch eine vorgegebene
+  <strong>Quantisierungstabelle</strong> (<code>q_table</code>) dividiert und anschließend auf die
+  nächstgelegene Ganzzahl gerundet. Höhere Werte in der Quantisierungstabelle führen zu einer
+  stärkeren Kompression und damit zu mehr Nullen im quantisierten Block.
+</p>
+
+<div class="alert alert-dark">
+  <p><strong>Verarbeitungsschritt (Quantisierung):</strong></p>
+  <ul>
+    <li>Eingabe: Der transformierte <code>8x8</code>-Block (<code>dct_block</code>) sowie die
+      skalierte Quantisierungstabelle (<code>q_table</code>).</li>
+    <li>Berechnung (wie in der Vorlesung besprochen):
+      <br>
+      <code>q_block = np.round(dct_block / q_table)</code>
+    </li>
+    <li>Ausgabe: Der quantisierte <code>8x8</code>-Block.</li>
+  </ul>
+</div>
+
+<h3>3. Inverse 2D-DCT (<code>apply_idct</code>)</h3>
+
+<p>
+  Zur Rekonstruktion des Bildes werden die quantisierten Blöcke zunächst dequantisiert
+  (elementweise Multiplikation mit <code>q_table</code>, bereits in <code>main()</code> vorgegeben)
+  und anschließend über die <strong>inverse 2D-DCT vom Typ II</strong> wieder in den Ortsbereich
+  zurücktransformiert.
+</p>
+
+<div class="alert alert-dark">
+  <p><strong>Verarbeitungsschritt (Inverse 2D-DCT):</strong></p>
+  <ul>
+    <li>Eingabe: Der dequantisierte <code>8x8</code>-Block (<code>dct_block</code>).</li>
+    <li>Anwendung der inversen 2D-DCT (Typ II) mit <code>scipy.fft</code>, analog zur in der Vorlesung
+      erklärten Anwendung von <code>scipy</code> für die DFT.</li>
+    <li>Ausgabe: Der rekonstruierte <code>8x8</code>-Block im Ortsbereich.</li>
+  </ul>
+</div>
+
+Beachten Sie, dass Sie das <code class="text-danger border border-dark">scipy</code> Modul im Codespace installieren müssen, bevor Sie das Python-Skript ausführen können.
+Sie können das Modul mit folgendem Befehl installieren:
+<div class="alert alert-primary"><code class="text-dark font-weight-bold">pip install scipy</code></div>
+
+<!-- {% include "demo.html" %} -->
+
+{% include "before_you_begin.html" %}
+
+<h2 id="aufgabe">Aufgabe</h2>
+
+<p>
+  Laden Sie zunächst die Bilddatei <code>Red_Apple_512px_sw.bmp</code> in Ihren Codespace in den Aufgabenordner <code class="text-danger">{{ foldername }}</code> herunter:
+</p>
+
+<div class="alert alert-dark">
+  <pre><code>wget https://raw.githubusercontent.com/hsddigitallabor/problems/diginfo2026/jpeg/checks/Red_Apple_512px_sw.bmp</code></pre>
+</div>
+
+<p>
+  Kopieren Sie den folgenden Startcode in Ihre Datei
+  <code class="text-danger">{{filename}}</code>
+  und vervollständigen Sie die markierten Stellen.
+</p>
+{% include "code_box_with_cp.html" %}
+
+<p>
+  Implementieren Sie die drei Funktionen <code>apply_dct</code>, <code>quantize</code> und
+  <code>apply_idct</code> in Ihrer Datei <code>jpeg.py</code> wie in der Vorlesung beschrieben.
+  Orientieren Sie sich bei der Verwendung von <code>scipy.fft</code> an den Beispielen aus der
+  Vorlesung, in der die Anwendung von <code>scipy</code> für die DFT erklärt wurde. Die
+  Standard-Luminanz-Quantisierungstabelle <code>JPEG_QUANT_TABLE</code> sowie die Hilfsfunktionen
+  zum Laden, Zerlegen und Zusammenfügen des Bildes sind im Codegerüst bereits vorgegeben:
+</p>
+
+<div class="alert alert-dark">
+  <pre><code>def apply_dct(block):
+    """2D-DCT Typ II auf einen 8x8-Block (block) anwenden (wie in der Vorlesung beschrieben)."""
+
+
+def quantize(dct_block, q_table):
+    """Quantisiert die DCT-Koeffizienten (dct_block) mithilfe der Quantisierungstabelle (q_table)."""
+
+
+def apply_idct(dct_block):
+    """Inverse 2D-DCT des Typs II auf einen 8x8-Block (dct_block) anwenden (wie in der Vorlesung beschrieben)."""</code></pre>
+</div>
+
+<p>
+  Beachten Sie dabei folgende Anforderungen:
+</p>
+<ul>
+  <li>Alle drei Funktionen geben jeweils ein <code>8x8</code>-Array (<code>numpy.ndarray</code>)
+    zurück.</li>
+  <li><code>apply_dct</code> und <code>apply_idct</code> müssen zueinander invers sein (verwenden Sie
+    dieselbe Normalisierung mit <code>norm="..."</code>).</li>
+  <li><code>quantize</code> teilt <code>dct_block</code> elementweise durch <code>q_table</code> und
+    rundet das Ergebnis mit <code>np.round</code>.</li>
+  <li>Schauen Sie bei Bedarf noch einmal in die Vorlesungsunterlagen zur Anwendung von
+      <code>scipy</code> für die DFT.</li>
+</ul>
+
+{% include "how_to_test_head.html" %}
+
+<p>
+  Testen Sie Ihr Programm mit <code>python jpeg.py</code> für <strong>8 verschiedene Qualitätsfaktoren</strong>
+  (<code>quality_factor</code> in <code>main()</code>, z.&nbsp;B. <code>1</code>, <code>10</code>,
+  <code>25</code>, <code>50</code>, <code>100</code>, <code>150</code>, <code>300</code>,
+  <code>500</code>).<br>
+  <strong>Aufgabe: Notieren Sie für jeden der 8 Faktoren die jeweilige Anzahl der Koeffizienten ungleich Null
+  sowie den zugehörigen prozentualen Anteil.</strong><br>
+  <strong>Wie verändern sich diese Werte und die sichtbare Bildqualität bei steigendem
+  Qualitätsfaktor? Welche typischen Artefakte treten auf?</strong><br><br>
+  <strong>Hinweis:</strong> Stellen Sie zur Überprüfung mit check50 und submit50 wieder einen <code>quality_factor = 1</code> ein.
+</p>
+
+{% include "how_to_test_auto.html" %}
+
+{% include "how_to_submit.html" %}
+
+{% include "how_to_mark_in_moodle.html" %}
+
+{% include "footer.html" %}

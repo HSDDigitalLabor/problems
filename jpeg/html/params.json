@@ -1,0 +1,8 @@
+{
+    "id": "jpeg",
+    "title": "Grundlagen der Bildkompression (JPEG) mit zweidimensionaler DCT und Quantisierung in Python",
+    "foldername": "jpeg",
+    "filename": "jpeg.py",
+    "code_example": "jpeg.py",
+    "asciicast_id": ""
+}
